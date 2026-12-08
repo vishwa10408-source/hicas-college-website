@@ -15,7 +15,7 @@ class PublicPagesTest extends TestCase
     public static function pages(): array
     {
         return [
-            'home' => ['/', 'Hindusthan College of Arts & Science | Events & Memories'],
+            'home' => ['/', 'Hindusthan College of Arts & Science, Coimbatore | Since 1998'],
             'about' => ['/about', 'About Hindusthan | Hindusthan College'],
             'academics' => ['/academics', null],
             'achievements' => ['/achievements', null],

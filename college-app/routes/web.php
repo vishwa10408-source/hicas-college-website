@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Public\DepartmentController;
 use App\Http\Controllers\Public\EventController;
+use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\LegacyRedirectController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\Route;
 | plain content. Pages that need logic go through a controller.
 */
 
-Route::view('/', 'pages.home')->name('home');
+Route::get('/', HomeController::class)->name('home');
 
 Route::view('/about', 'pages.about')->name('about');
 Route::view('/academics', 'pages.academics')->name('academics');
