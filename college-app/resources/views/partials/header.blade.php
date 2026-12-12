@@ -8,36 +8,39 @@
 --}}
 @php
     $dept = config('department');
+    // all labels: Page text & banners > Header, footer & shared text (config('pages.site'))
+    $site = \App\Support\PageContent::for('site');
+    $label = fn (string $group, string $route) => $site->plain("header.{$group}.{$route}");
 
     // Main menu: route name => label (order = order on screen)
     $menu = [
-        'home' => 'Home',
-        'about' => 'About',
-        'programme' => 'Academics',
+        'home' => $label('menu', 'home'),
+        'about' => $label('menu', 'about'),
+        'programme' => $label('menu', 'programme'),
     ];
 
     // Dropdown pages: route name => [label, icon]
     // Events show the official logo instead (label kept as its alt text);
     // the logos are small copies of hilaricas/logo-red-black and spyder/brand/spyder-wordmark-black
     $events = [
-        'hilaricas' => ['Hi LARICAS', null, ['assets/images/nav/hilaricas-logo.webp', 400, 67]],
-        'spyder' => ['SPYDER', null, ['assets/images/nav/spyder-logo.webp', 400, 60]],
+        'hilaricas' => [$label('events_menu', 'hilaricas'), null, ['assets/images/nav/hilaricas-logo.webp', 400, 67]],
+        'spyder' => [$label('events_menu', 'spyder'), null, ['assets/images/nav/spyder-logo.webp', 400, 60]],
     ];
     $more = [
-        'faculty' => ['Faculty', 'users'],
-        'events' => ['Events & Activities', 'calendar'],
-        'gallery' => ['Gallery', 'image'],
-        'achievements' => ['Achievements', 'trophy'],
-        'student-life' => ['Students', 'graduation-cap'],
-        'facilities' => ['Labs & Facilities', 'monitor'],
-        'careers' => ['Placements & Careers', 'briefcase'],
-        'news' => ['News & Resources', 'newspaper'],
-        'contact' => ['Contact', 'mail'],
+        'faculty' => [$label('quick_links', 'faculty'), 'users'],
+        'events' => [$label('quick_links', 'events'), 'calendar'],
+        'gallery' => [$label('quick_links', 'gallery'), 'image'],
+        'achievements' => [$label('quick_links', 'achievements'), 'trophy'],
+        'student-life' => [$label('quick_links', 'student-life'), 'graduation-cap'],
+        'facilities' => [$label('quick_links', 'facilities'), 'monitor'],
+        'careers' => [$label('quick_links', 'careers'), 'briefcase'],
+        'news' => [$label('quick_links', 'news'), 'newspaper'],
+        'contact' => [$label('quick_links', 'contact'), 'mail'],
     ];
     // Dropdowns in screen order: menu id => [button label, pages]
     $dropdowns = [
-        'nav-events-menu' => ['Events', $events],
-        'nav-more-menu' => ['Quick Links', $more],
+        'nav-events-menu' => [$site->plain('header.events_button'), $events],
+        'nav-more-menu' => [$site->plain('header.quick_links_button'), $more],
     ];
 @endphp
 <div class="topbar">
@@ -48,7 +51,7 @@
     <ul class="topbar__links">
       <li><a href="tel:{{ preg_replace('/[^+\d]/', '', $dept['contact']['phone']) }}"><x-icon name="phone" size="14" /> {{ $dept['contact']['phone'] }}</a></li>
       <li class="topbar__email"><a href="mailto:{{ $dept['contact']['email'] }}"><x-icon name="mail" size="14" /> {{ $dept['contact']['email'] }}</a></li>
-      <li><a href="{{ $dept['links']['college'] }}" target="_blank" rel="noopener">College website <x-icon name="arrow-up-right" size="13" /></a></li>
+      <li><a href="{{ $dept['links']['college'] }}" target="_blank" rel="noopener">{{ $site->t('header.college_link_text') }} <x-icon name="arrow-up-right" size="13" /></a></li>
     </ul>
   </div>
 </div>
@@ -56,8 +59,8 @@
 <header class="site-header" data-site-header>
   <div class="container site-header__inner">
     <a class="brand" href="{{ route('home') }}" aria-label="{{ $dept['name'] }}, {{ $dept['college'] }} - home">
-      <img class="brand__logo" src="{{ asset('assets/images/logo-dark.png') }}" alt="Hindusthan Educational Institutions" width="720" height="147">
-      <span class="brand__dept" aria-hidden="true">Information<br>Technology</span>
+      <img class="brand__logo" src="{{ asset('assets/images/logo-dark.png') }}" alt="{{ $site->plain('header.logo_alt') }}" width="720" height="147">
+      <span class="brand__dept" aria-hidden="true">{{ $site->t('header.brand_line_1') }}<br>{{ $site->t('header.brand_line_2') }}</span>
     </a>
 
     <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
@@ -94,7 +97,7 @@
         @endforeach
       </ul>
       <a class="btn btn--primary btn--sm primary-nav__cta" href="{{ $dept['links']['admissions'] }}" target="_blank" rel="noopener">
-        Apply now <x-icon name="arrow-up-right" size="16" />
+        {{ $site->t('header.apply_button') }} <x-icon name="arrow-up-right" size="16" />
       </a>
     </nav>
   </div>

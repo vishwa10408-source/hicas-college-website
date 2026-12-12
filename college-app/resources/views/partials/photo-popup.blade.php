@@ -12,11 +12,15 @@
         'source' => ['label' => 'hilaricas.com', 'url' => 'https://...'],  // optional credit
     ])
 --}}
-@php($count = count($photos))
+@php
+    $count = count($photos);
+    // wording: Page text & banners > Header, footer & shared text > Photo popup
+    $popup = \App\Support\PageContent::for('site', ['event' => $event, 'count' => $count]);
+@endphp
 @if ($count)
   <button type="button" class="pg-fab" data-pg-open="{{ $id }}" aria-haspopup="dialog" hidden>
     <span class="pg-fab__icon" aria-hidden="true"><x-icon name="image" size="22" /></span>
-    <span class="pg-fab__text">Gallery <b>{{ $count }}</b></span>
+    <span class="pg-fab__text">{{ $popup->t('photo_popup.button') }} <b>{{ $count }}</b></span>
     <span class="sr-only"> - open the {{ $event }} photo gallery</span>
   </button>
 
@@ -28,8 +32,8 @@
             <img class="pg-popup__logo" src="{{ asset($logo['src']) }}" alt="" width="{{ $logo['w'] }}" height="{{ $logo['h'] }}">
           @endisset
           <div>
-            <p class="pg-popup__kicker">Photo gallery &middot; {{ $count }} photos</p>
-            <h2 id="{{ $id }}-title">{{ $event }} moments</h2>
+            <p class="pg-popup__kicker">{{ $popup->t('photo_popup.kicker') }}</p>
+            <h2 id="{{ $id }}-title">{{ $popup->t('photo_popup.title') }}</h2>
           </div>
         </div>
         <button type="button" class="pg-popup__close" data-pg-close aria-label="Close the {{ $event }} gallery"><x-icon name="x" size="22" /></button>
@@ -54,7 +58,7 @@
           @endforeach
         </ul>
         @isset($source)
-          <p class="pg-popup__note">Select a photo to view it full screen &middot; use the arrow keys or swipe to move between photos. Photos: <a href="{{ $source['url'] }}" target="_blank" rel="noopener">{{ $source['label'] }}</a></p>
+          <p class="pg-popup__note">{{ $popup->t('photo_popup.note') }} <a href="{{ $source['url'] }}" target="_blank" rel="noopener">{{ $source['label'] }}</a></p>
         @endisset
       </div>
     </div>

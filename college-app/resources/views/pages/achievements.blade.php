@@ -2,6 +2,8 @@
     Achievements & placements. Achievements come from config/achievements.php (copied from the
     department's official achievements page); recruiters from config/department.php.
     Numbers on this page are counted from that data, never typed in by hand.
+    All wording and the choice of team honours: config('pages.achievements'), edited in the
+    admin panel (Page text & banners).
     Royal look (gold on navy, laurel emblem, count-up numbers, staggered reveals): the
     "14b" section of public/css/site.css and public/js/achievements.js (this page only;
     everything is static for visitors who prefer reduced motion).
@@ -23,8 +25,6 @@
     $byYear = $items->groupBy(fn ($item) => substr($item['date'], 0, 4));
     $first = $items->last();
 
-    $honourSlugs = ['astound-2026-overall', 'jarvis-2025-overall', 'techkriti-2024', 'hitron-2023-overall', 'best-department-2020', 'sih-2024-finalists'];
-    $honours = $items->keyBy('slug')->only($honourSlugs)->sortByDesc('date');
 
     // laurel wreath for the hero emblem: leaves placed along two arcs (left + mirrored right)
     $leaves = [];
@@ -43,6 +43,9 @@
         'last_year' => substr($items->first()['date'] ?? '', 0, 4),
         'best_department_year' => substr($items->firstWhere('slug', 'best-department-2020')['date'] ?? '2020', 0, 4),
     ]);
+    // the team honours: achievements chosen in Page text & banners > Achievements (newest first)
+    $honourSlugs = collect($page->get('honours.items', []))->pluck('achievement')->filter()->all();
+    $honours = $items->keyBy('slug')->only($honourSlugs)->sortByDesc('date');
 @endphp
 
 @section('title', $page->plain('meta.title'))
@@ -60,7 +63,7 @@
     <div class="container ry-hero__inner">
       <nav class="breadcrumb ry-in" aria-label="Breadcrumb">
         <ol>
-          <li><a href="{{ route('home') }}">Home</a></li>
+          <li><a href="{{ route('home') }}">{{ \App\Support\PageContent::for('site')->t('breadcrumb_home') }}</a></li>
           <li aria-current="page">{{ $page->plain('hero.eyebrow') }}</li>
         </ol>
       </nav>
@@ -110,9 +113,9 @@
   <section class="section ry-honours" aria-labelledby="honours-title">
     <div class="container">
       <div class="section-head section-head--center ry-reveal">
-        <p class="section-label">Team Honours</p>
-        <h2 id="honours-title">Overall titles and landmark moments</h2>
-        <p class="lede">When the whole department competes together, it wins together.</p>
+        <p class="section-label">{{ $page->t('honours.label') }}</p>
+        <h2 id="honours-title">{{ $page->t('honours.title') }}</h2>
+        <p class="lede">{{ $page->t('honours.lede') }}</p>
       </div>
       <ul class="highlight-grid highlight-grid--plain ry-reveal-group">
         @foreach ($honours as $item)
@@ -135,13 +138,13 @@
   <section class="section ry-all" id="all" aria-labelledby="all-title">
     <div class="container">
       <div class="section-head ry-reveal">
-        <p class="section-label">All Achievements</p>
-        <h2 id="all-title">Every recognition, year by year</h2>
-        <p class="lede">Filter by category, or select a photo to view it full size.</p>
+        <p class="section-label">{{ $page->t('all.label') }}</p>
+        <h2 id="all-title">{{ $page->t('all.title') }}</h2>
+        <p class="lede">{{ $page->t('all.lede') }}</p>
       </div>
 
       <div class="filter-bar" role="group" aria-label="Filter achievements by category" data-filter-bar="achievements" hidden>
-        <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All <span>{{ $items->count() }}</span></button>
+        <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">{{ $page->t('all.filter_all') }} <span>{{ $items->count() }}</span></button>
         @foreach ($categories as $key => $label)
           @if ($counts->get($key))
             <button type="button" class="filter-btn" data-filter="{{ $key }}" aria-pressed="false">{{ $label }} <span>{{ $counts[$key] }}</span></button>
@@ -154,7 +157,7 @@
           <section class="year-group" data-filter-section aria-labelledby="year-{{ $year }}">
             <div class="year-group__head">
               <h3 id="year-{{ $year }}">{{ $year }}</h3>
-              <span class="chip">{{ $yearItems->count() }} {{ \Illuminate\Support\Str::plural('achievement', $yearItems->count()) }}</span>
+              <span class="chip">{{ $yearItems->count() }} {{ $page->t($yearItems->count() === 1 ? 'all.year_one' : 'all.year_many') }}</span>
             </div>
             <ul class="ach-grid ry-reveal-group">
               @foreach ($yearItems as $item)
@@ -165,7 +168,7 @@
         @endforeach
       </div>
 
-      <p class="source-note"><x-icon name="link" size="16" /> Source: the department's official <a href="{{ $data['source_url'] }}" target="_blank" rel="noopener">achievements page</a>.</p>
+      <p class="source-note"><x-icon name="link" size="16" /> {{ $page->t('all.source') }}</p>
     </div>
   </section>
 
@@ -174,11 +177,11 @@
     <div class="container">
       <div class="section-head section-head__row">
         <div>
-          <p class="section-label">Placements</p>
-          <h2 id="placements-title">Where IT alumni build their careers</h2>
-          <p class="lede">The department is supported by the college's placement centre and by its alumni, who work in leading companies such as these.</p>
+          <p class="section-label">{{ $page->t('placements.label') }}</p>
+          <h2 id="placements-title">{{ $page->t('placements.title') }}</h2>
+          <p class="lede">{{ $page->t('placements.lede') }}</p>
         </div>
-        <a class="btn btn--ghost" href="{{ route('careers') }}">Placements &amp; careers <x-icon name="arrow-right" size="18" /></a>
+        <a class="btn btn--ghost" href="{{ route('careers') }}">{{ $page->t('placements.button') }} <x-icon name="arrow-right" size="18" /></a>
       </div>
       <ul class="logo-wall">
         @foreach ($dept['recruiters'] as $company)
@@ -199,12 +202,12 @@
     <div class="container">
       <div class="cta">
         <div>
-          <h2>Won something recently?</h2>
-          <p>Students and staff can send achievement details and a photo to the department office so they can be added here.</p>
+          <h2>{{ $page->t('cta.title') }}</h2>
+          <p>{{ $page->t('cta.text') }}</p>
         </div>
         <div class="cta__actions">
-          <a class="btn btn--primary" href="{{ route('contact') }}">Share an achievement <x-icon name="arrow-right" size="18" /></a>
-          <a class="btn btn--ghost-light" href="{{ route('gallery') }}">Photo gallery</a>
+          <a class="btn btn--primary" href="{{ route('contact') }}">{{ $page->t('cta.primary_button') }} <x-icon name="arrow-right" size="18" /></a>
+          <a class="btn btn--ghost-light" href="{{ route('gallery') }}">{{ $page->t('cta.secondary_button') }}</a>
         </div>
       </div>
     </div>

@@ -150,8 +150,8 @@ final class PageEditor
                 ->help('JPG, PNG or WebP, up to 5 MB. Choose a new file to replace the photo; it is resized and saved as WebP.');
         }
         if ($key === 'link') {
-            return Field::text($path, $label)->required()->max(500)->rules([new PageTextRule($page, link: true)])
-                ->help('A page of this site such as "events" or "news#downloads", an https:// address, or {admissions_url} / {certificate_url}.');
+            return Field::text($path, $label)->required(filled($value))->max(500)->rules([new PageTextRule($page, link: true)])
+                ->help('A page of this site such as "events" or "news#downloads", an https:// address, mailto:/tel:, or {admissions_url} / {certificate_url}.'.(filled($value) ? '' : ' Leave empty for no link.'));
         }
         if ($key === 'achievement') {
             return Field::text($path, $label)->max(100)->rules([Rule::exists('achievements', 'slug')])
@@ -166,7 +166,8 @@ final class PageEditor
             return Field::number($path, $label);
         }
 
-        $long = in_array($key, self::LONG_KEYS, true) || str_ends_with($key, '_lede') || mb_strlen((string) $value) > 110;
+        $long = in_array($key, self::LONG_KEYS, true) || str_ends_with($key, '_lede') || mb_strlen((string) $value) > 110
+            || str_contains((string) $value, "\n");   // a one-line box would drop the line break
         $field = ($long ? Field::textarea($path, $label)->max(3000) : Field::text($path, $label)->max(300))
             ->required($required)
             ->rules([new PageTextRule($page)]);

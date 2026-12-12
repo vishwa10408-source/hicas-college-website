@@ -3,6 +3,8 @@
     featured events such as Hilaricas and the department event list (config/department.php),
     and the kinds of activities the department runs.
     "Upcoming" / "completed" is worked out from the dates, so nothing goes stale.
+    All wording, labels and page photos: config('pages.events'), edited in the admin panel
+    (Page text & banners); the activity examples link to Achievements entries by web address name.
 --}}
 @extends('layouts.public')
 
@@ -36,27 +38,20 @@
         ->filter(fn ($event) => filled($event['title']) && filled($event['date']))
         ->reject(fn ($event) => $featuredSlugs->contains($event['link'] ?? null));
 
-    $activities = [
-        ['icon' => 'globe', 'title' => 'Inter-college competitions', 'text' => 'Students compete at symposiums across Tamil Nadu.',
-         'examples' => ['jarvis-2025-overall', 'techkriti-2024', 'genesis-2026-web']],
-        ['icon' => 'building', 'title' => 'Inter-department competitions', 'text' => 'Contests between the departments of the college.',
-         'examples' => ['astound-2026-overall', 'hitron-2023-overall']],
-        ['icon' => 'rocket', 'title' => 'Hackathons & ideathons', 'text' => 'Solving real problems under time pressure.',
-         'examples' => ['sih-2024-finalists', 'sih-2025-internal', 'eco-tech-ideathon-2025']],
-        ['icon' => 'terminal', 'title' => 'Coding competitions', 'text' => 'Debugging and web-designing rounds at SPYDER and other fests.',
-         'examples' => ['astound-2025-paper']],
-        ['icon' => 'users', 'title' => 'Developer community events', 'text' => 'Organising and volunteering at tech community events.',
-         'examples' => ['devfest-2025']],
-        ['icon' => 'music', 'title' => 'Cultural activities', 'text' => 'Speech, debate and the Hilaricas cultural fest.',
-         'examples' => ['adividya-2026-debate', 'hilaricas-2025-chairman']],
-        ['icon' => 'presentation', 'title' => 'Workshops & seminars', 'text' => 'Hands-on sessions on current tools and technologies.', 'examples' => []],
-        ['icon' => 'mic', 'title' => 'Guest lectures', 'text' => 'Talks by industry experts and academics.', 'examples' => []],
-    ];
 @endphp
 
 @php
-    // banner and search-engine text: config('pages.events'), edited in the admin panel
-    $page = \App\Support\PageContent::for('events');
+    // all wording and page photos: config('pages.events'), edited in the admin panel
+    $tokens = [
+        'technical_count' => count($technical),
+        'non_technical_count' => count($nonTechnical),
+        'coordinators' => collect($s['faculty_coordinators'] ?? [])->pluck('name')->implode(', '),
+        'edition_count' => $editions->count(),
+        'first_edition' => $editions->keys()->last(),
+        'last_edition' => $editions->keys()->first(),
+    ];
+    $page = \App\Support\PageContent::for('events', $tokens);
+    $hilaricasSlug = collect($dept['featured_events'])->pluck('slug')->first(fn ($slug) => str_starts_with((string) $slug, 'hilaricas'));
 @endphp
 
 @section('title', $page->plain('meta.title'))
@@ -68,18 +63,10 @@
   <nav class="subnav" aria-label="Sections of this page">
     <div class="container">
       <ul>
-        <li><a href="#overview">Overview</a></li>
-        <li><a href="#categories">Who can take part</a></li>
-        <li><a href="#competitions">Competitions &amp; rules</a></li>
-        <li><a href="#schedule">Schedule</a></li>
-        <li><a href="#prizes">Prizes</a></li>
-        <li><a href="#organisers">Organisers</a></li>
-        <li><a href="#editions">Past editions</a></li>
-        <li><a href="#hilaricas-2026">Hilaricas</a></li>
-        <li><a href="#activities">Activities</a></li>
-        @if ($eventList->isNotEmpty())
-          <li><a href="#calendar">Event list</a></li>
-        @endif
+        @foreach (['overview' => 'overview', 'categories' => 'categories', 'competitions' => 'competitions', 'schedule' => 'schedule', 'prizes' => 'prizes', 'organisers' => 'organisers', 'editions' => 'editions', 'hilaricas' => $hilaricasSlug, 'activities' => 'activities', 'calendar' => 'calendar'] as $key => $id)
+          @continue(! $id || ($key === 'calendar' && $eventList->isEmpty()))
+          <li><a href="#{{ $id }}">{{ $page->t('subnav.'.$key) }}</a></li>
+        @endforeach
       </ul>
     </div>
   </nav>
@@ -88,44 +75,43 @@
   <section class="section" id="overview" aria-labelledby="overview-title">
     <div class="container split split--top">
       <div class="prose">
-        <p class="section-label">About SPYDER</p>
-        <h2 id="overview-title">A national-level stage for student technologists</h2>
+        <p class="section-label">{{ $page->t('overview.label') }}</p>
+        <h2 id="overview-title">{{ $page->t('overview.title') }}</h2>
         <p class="lede">{{ $s['about'] }}</p>
         <dl class="fact-row fact-row--light">
-          <div><dt>When</dt><dd><time datetime="{{ $date->toDateString() }}">{{ $date->format('j F Y') }}</time></dd></div>
-          <div><dt>Where</dt><dd>{{ $s['venue'] }}</dd></div>
-          <div><dt>Last date to register</dt><dd><time datetime="{{ $deadline->toDateString() }}">{{ $deadline->format('j F Y') }}</time></dd></div>
+          <div><dt>{{ $page->t('overview.when_label') }}</dt><dd><time datetime="{{ $date->toDateString() }}">{{ $date->format('j F Y') }}</time></dd></div>
+          <div><dt>{{ $page->t('overview.where_label') }}</dt><dd>{{ $s['venue'] }}</dd></div>
+          <div><dt>{{ $page->t('overview.deadline_label') }}</dt><dd><time datetime="{{ $deadline->toDateString() }}">{{ $deadline->format('j F Y') }}</time></dd></div>
         </dl>
         <div class="hero__actions">
           @if ($registrationOpen)
-            <a class="btn btn--primary" href="{{ $s['registration_url'] }}" target="_blank" rel="noopener">Register now <x-icon name="arrow-up-right" size="18" /></a>
+            <a class="btn btn--primary" href="{{ $s['registration_url'] }}" target="_blank" rel="noopener">{{ $page->t('overview.register_button') }} <x-icon name="arrow-up-right" size="18" /></a>
           @else
-            <a class="btn btn--primary" href="{{ $s['certificate_url'] }}" target="_blank" rel="noopener">Get your e-certificate <x-icon name="arrow-up-right" size="18" /></a>
+            <a class="btn btn--primary" href="{{ $s['certificate_url'] }}" target="_blank" rel="noopener">{{ $page->t('overview.certificate_button') }} <x-icon name="arrow-up-right" size="18" /></a>
           @endif
-          <a class="btn btn--ghost" href="{{ $s['website'] }}" target="_blank" rel="noopener">Official SPYDER website <x-icon name="arrow-up-right" size="18" /></a>
+          <a class="btn btn--ghost" href="{{ $s['website'] }}" target="_blank" rel="noopener">{{ $page->t('overview.website_button') }} <x-icon name="arrow-up-right" size="18" /></a>
         </div>
       </div>
 
       <article class="spotlight">
         <div class="spotlight__media">
-          <img src="{{ asset('assets/images/spyder/spyder-2026-group-sm.webp') }}" alt="SPYDER 2026 participants, volunteers and faculty in the hall" width="760" height="428" loading="lazy">
+          <img src="{{ asset($page->get('overview.image')) }}" alt="{{ $page->plain('overview.alt') }}"{{ \App\Support\PageContent::size($page->get('overview.image')) }} loading="lazy">
         </div>
         <div class="spotlight__body">
-          <span @class(['status-pill', 'is-past' => $isPast, 'is-upcoming' => ! $isPast])>{{ $isPast ? 'Completed' : 'Upcoming' }}</span>
+          <span @class(['status-pill', 'is-past' => $isPast, 'is-upcoming' => ! $isPast])>{{ $page->t($isPast ? 'overview.status_past' : 'overview.status_upcoming') }}</span>
           <h3>{{ $s['name'] }} {{ $s['edition'] }}</h3>
-          <p>{{ $isPast ? 'Thank you to every participant, judge and volunteer. Photos from the day are in the gallery.' : 'Registrations are open to UG and PG students. See the rules below before you register.' }}</p>
+          <p>{{ $page->t($isPast ? 'overview.past_text' : 'overview.upcoming_text') }}</p>
           <div class="countdown" data-countdown="{{ $date->toDateString() }}T09:30:00+05:30" hidden aria-label="Time left until the symposium">
-            <div><strong>00</strong><span>Days</span></div>
-            <div><strong>00</strong><span>Hours</span></div>
-            <div><strong>00</strong><span>Min</span></div>
-            <div><strong>00</strong><span>Sec</span></div>
+            @foreach ($page->get('overview.countdown', []) as $unit)
+              <div><strong>00</strong><span>{{ $page->format($unit) }}</span></div>
+            @endforeach
           </div>
           <ul class="meta-list">
-            <li><x-icon name="calendar" size="16" /> <span><strong>{{ $date->format('l, j F Y') }}</strong>, from 9:30 AM</span></li>
-            <li><x-icon name="map-pin" size="16" /> <span>{{ $s['venue'] }}, {{ $dept['college'] }}</span></li>
-            <li><x-icon name="mail" size="16" /> <a href="mailto:{{ $s['email'] }}">{{ $s['email'] }}</a></li>
+            <li><x-icon name="calendar" size="16" /> <span>{{ $page->t('overview.date_line') }}</span></li>
+            <li><x-icon name="map-pin" size="16" /> <span>{{ $page->t('overview.venue_line') }}</span></li>
+            <li><x-icon name="mail" size="16" /> {{ $page->t('overview.email_line') }}</li>
           </ul>
-          <a class="btn btn--ghost-light btn--sm" href="{{ route('gallery') }}#spyder">View SPYDER photos <x-icon name="arrow-right" size="16" /></a>
+          <a class="btn btn--ghost-light btn--sm" href="{{ route('gallery') }}#spyder">{{ $page->t('overview.gallery_button') }} <x-icon name="arrow-right" size="16" /></a>
         </div>
       </article>
     </div>
@@ -135,9 +121,9 @@
   <section class="section section--mint" id="categories" aria-labelledby="categories-title">
     <div class="container">
       <div class="section-head section-head--center">
-        <p class="section-label">Participation</p>
-        <h2 id="categories-title">Who can take part</h2>
-        <p class="lede">SPYDER welcomes students from other colleges, while the inter-department and cultural rounds are for Hindusthan College students.</p>
+        <p class="section-label">{{ $page->t('categories.label') }}</p>
+        <h2 id="categories-title">{{ $page->t('categories.title') }}</h2>
+        <p class="lede">{{ $page->t('categories.lede') }}</p>
       </div>
       @include('partials.spyder-who-cards')
     </div>
@@ -148,11 +134,11 @@
     <div class="container">
       <div class="section-head section-head__row">
         <div>
-          <p class="section-label">Competitions &amp; Rules</p>
-          <h2 id="competitions-title">Six events, technical and non-technical</h2>
-          <p class="lede">{{ count($technical) }} technical and {{ count($nonTechnical) }} non-technical events. Open "View rules" on any event for the full rules as published by the organisers.</p>
+          <p class="section-label">{{ $page->t('competitions.label') }}</p>
+          <h2 id="competitions-title">{{ $page->t('competitions.title') }}</h2>
+          <p class="lede">{{ $page->t('competitions.lede') }}</p>
         </div>
-        <a class="btn btn--ghost" href="mailto:{{ $s['submission_email'] }}">Submissions: {{ $s['submission_email'] }}</a>
+        <a class="btn btn--ghost" href="mailto:{{ $s['submission_email'] }}">{{ $page->t('competitions.submissions_button') }}</a>
       </div>
 
       <ul class="event-cards">
@@ -164,7 +150,7 @@
       <div class="note" role="note" id="paper-tracks">
         <x-icon name="file-text" />
         <div>
-          <p><strong>Paper presentation themes</strong> (not limited to):</p>
+          <p>{{ $page->t('competitions.tracks_title') }}</p>
           <ul class="tag-cloud tag-cloud--spaced">
             @foreach ($s['paper_tracks'] as $track)
               <li>{{ $track }}</li>
@@ -179,9 +165,9 @@
   <section class="section section--grey" id="schedule" aria-labelledby="schedule-title">
     <div class="container split split--top">
       <div>
-        <p class="section-label">Event Schedule</p>
-        <h2 id="schedule-title">The symposium day at a glance</h2>
-        <p class="lede">Times as published for {{ $s['name'] }} {{ $s['edition'] }}.</p>
+        <p class="section-label">{{ $page->t('schedule.label') }}</p>
+        <h2 id="schedule-title">{{ $page->t('schedule.title') }}</h2>
+        <p class="lede">{{ $page->t('schedule.lede') }}</p>
         <ol class="timeline timeline--spaced">
           @foreach ($s['schedule'] as $slot)
             <li>
@@ -196,10 +182,11 @@
         </ol>
       </div>
       <div class="photo-stack" data-gallery>
-        @foreach (['spyder-2025-dais' => 'SPYDER 2025: guests on the dais', 'spyder-2023-release' => 'SPYDER 2023: release on stage', 'spyder-2019-winners' => 'SPYDER 2019: winners with the trophy'] as $file => $caption)
+        @foreach ($page->get('schedule.photos', []) as $photo)
+          @php $caption = $page->plainText($photo['caption'] ?? ''); @endphp
           <figure>
-            <button type="button" class="tile" data-full="{{ asset('assets/images/spyder/'.$file.'-lg.webp') }}" data-caption="{{ $caption }}">
-              <img src="{{ asset('assets/images/spyder/'.$file.'-sm.webp') }}" alt="{{ $caption }}" loading="lazy">
+            <button type="button" class="tile" data-full="{{ asset(\App\Support\PageContent::large($photo['image']) ?? $photo['image']) }}" data-caption="{{ $caption }}">
+              <img src="{{ asset($photo['image']) }}" alt="{{ $caption }}" loading="lazy">
               <span class="tile__cap" aria-hidden="true">{{ $caption }}</span>
             </button>
           </figure>
@@ -212,15 +199,15 @@
   <section class="section section--cream" id="prizes" aria-labelledby="prizes-title">
     <div class="container">
       <div class="section-head section-head--center">
-        <p class="section-label">Prizes &amp; Certificates</p>
-        <h2 id="prizes-title">Medals, cash prizes and certificates</h2>
-        <p class="lede">Winners take home medals and cash prizes; every participant receives a certificate.</p>
+        <p class="section-label">{{ $page->t('prizes.label') }}</p>
+        <h2 id="prizes-title">{{ $page->t('prizes.title') }}</h2>
+        <p class="lede">{{ $page->t('prizes.lede') }}</p>
       </div>
       <div class="prize-grid">
         @foreach ($s['prizes'] as $prize)
           <article class="prize">
             @if ($prize['title'] === 'Medals')
-              <div class="medals" aria-hidden="true"><span class="medal medal--gold">Gold</span><span class="medal medal--silver">Silver</span><span class="medal medal--bronze">Bronze</span></div>
+              <div class="medals" aria-hidden="true"><span class="medal medal--gold">{{ $page->t('prizes.medal_gold') }}</span><span class="medal medal--silver">{{ $page->t('prizes.medal_silver') }}</span><span class="medal medal--bronze">{{ $page->t('prizes.medal_bronze') }}</span></div>
             @else
               <span class="card__icon"><x-icon :name="$prize['icon']" size="24" /></span>
             @endif
@@ -234,7 +221,7 @@
         @endforeach
       </div>
       @if (! empty($s['results']))
-        <h3 class="subhead">{{ $s['name'] }} {{ $s['edition'] }} results</h3>
+        <h3 class="subhead">{{ $page->t('prizes.results_title') }}</h3>
         <ul class="people-list results-list">
           @foreach ($s['results'] as $result)
             <li>
@@ -246,10 +233,7 @@
       @endif
       <div class="note" role="note">
         <x-icon name="award" />
-        <p>
-          Prize amounts are announced by the organisers on the symposium day.
-          Participants can <a href="{{ $s['certificate_url'] }}" target="_blank" rel="noopener">download their e-certificate</a> with their registered email address.
-        </p>
+        <p>{{ $page->t('prizes.note') }}</p>
       </div>
     </div>
   </section>
@@ -258,14 +242,14 @@
   <section class="section" id="organisers" aria-labelledby="organisers-title">
     <div class="container">
       <div class="section-head">
-        <p class="section-label">Organising Team</p>
-        <h2 id="organisers-title">Student organisers of {{ $s['name'] }} {{ $s['edition'] }}</h2>
-        <p class="lede">UG and PG students of the department plan and run the symposium, guided by the faculty.</p>
+        <p class="section-label">{{ $page->t('organisers.label') }}</p>
+        <h2 id="organisers-title">{{ $page->t('organisers.title') }}</h2>
+        <p class="lede">{{ $page->t('organisers.lede') }}</p>
       </div>
       <div class="people-cols">
         @foreach ($s['organisers'] as $level => $people)
           <div>
-            <h3><x-icon name="users" size="20" /> {{ $level === 'UG' ? 'Undergraduate (B.Sc. IT)' : 'Postgraduate (M.Sc. IT)' }}</h3>
+            <h3><x-icon name="users" size="20" /> {{ $page->t($level === 'UG' ? 'organisers.ug_heading' : 'organisers.pg_heading') }}</h3>
             <ul class="people-list">
               @foreach ($people as $person)
                 <li><span class="avatar" aria-hidden="true">{{ $initials($person['name']) }}</span><div><strong>{{ $person['name'] }}</strong><small>{{ $person['class'] }}</small></div></li>
@@ -278,9 +262,9 @@
         <x-icon name="user" />
         <p>
           @if (! empty($s['faculty_coordinators']))
-            Faculty coordinators: {{ collect($s['faculty_coordinators'])->pluck('name')->implode(', ') }}.
+            {{ $page->t('organisers.coordinators') }}
           @endif
-          The students who built the SPYDER website are featured in the <a href="{{ route('student-life') }}#web-team">Student Corner</a>.
+          {{ $page->t('organisers.note') }}
         </p>
       </div>
     </div>
@@ -291,28 +275,31 @@
     <div class="container">
       <div class="section-head section-head__row">
         <div>
-          <p class="section-label">Through the Years</p>
-          <h2 id="editions-title">{{ $editions->count() }} editions of SPYDER in pictures</h2>
-          <p class="lede">From {{ $editions->keys()->last() }} to {{ $editions->keys()->first() }}: select a photo to browse every edition.</p>
+          <p class="section-label">{{ $page->t('editions.label') }}</p>
+          <h2 id="editions-title">{{ $page->t('editions.title') }}</h2>
+          <p class="lede">{{ $page->t('editions.lede') }}</p>
         </div>
-        <a class="btn btn--ghost" href="{{ route('gallery') }}#spyder">Open the full gallery <x-icon name="arrow-right" size="18" /></a>
+        <a class="btn btn--ghost" href="{{ route('gallery') }}#spyder">{{ $page->t('editions.button') }} <x-icon name="arrow-right" size="18" /></a>
       </div>
       <ul class="highlight-grid highlight-grid--4" data-gallery>
         @foreach ($editions as $year => $items)
-          @php $cover = $items->first(); @endphp
+          @php
+            $cover = $items->first();
+            $card = \App\Support\PageContent::for('events', ['photos' => $items->count(), 'year' => $year] + $tokens);
+          @endphp
           <li>
             <button type="button" class="hl-card tile" data-full="{{ asset($cover['image']['lg']) }}" data-caption="{{ $cover['caption'] }}">
               <img src="{{ asset($cover['image']['sm']) }}" alt="{{ $cover['caption'] }}" loading="lazy">
               <span class="hl-card__body">
-                <span class="hl-card__tag">{{ $items->count() }} photos</span>
-                <span class="hl-card__title">SPYDER {{ $year }}</span>
+                <span class="hl-card__tag">{{ $card->t('editions.card_tag') }}</span>
+                <span class="hl-card__title">{{ $card->t('editions.card_title') }}</span>
                 <span class="hl-card__text">{{ \Illuminate\Support\Str::after($cover['caption'], ': ') }}</span>
               </span>
             </button>
           </li>
         @endforeach
       </ul>
-      <p class="source-note"><x-icon name="image" size="16" /> Photos from the official <a href="{{ config('gallery.source_url') }}" target="_blank" rel="noopener">SPYDER gallery</a>.</p>
+      <p class="source-note"><x-icon name="image" size="16" /> {{ $page->t('editions.source') }}</p>
     </div>
   </section>
 
@@ -327,13 +314,13 @@
         <div class="event-feature__media" data-gallery>
           <button type="button" data-full="{{ asset($feature['image']) }}" data-caption="{{ $feature['name'] }} - {{ $feature['tagline'] }}">
             <img src="{{ asset($feature['image']) }}" alt="{{ $feature['image_alt'] }}" width="1200" height="848" loading="lazy">
-            <span class="event-feature__zoom"><x-icon name="image" size="16" /> View poster</span>
+            <span class="event-feature__zoom"><x-icon name="image" size="16" /> {{ $page->t('featured.poster_text') }}</span>
           </button>
         </div>
         <div class="event-feature__body">
-          <p class="section-label">Featured Event</p>
+          <p class="section-label">{{ $page->t('featured.label') }}</p>
           <div class="event-feature__meta">
-            <span class="event-feature__status {{ $featurePast ? 'is-past' : 'is-upcoming' }}">{{ $featurePast ? 'Past event' : 'Upcoming' }}</span>
+            <span class="event-feature__status {{ $featurePast ? 'is-past' : 'is-upcoming' }}">{{ $page->t($featurePast ? 'featured.status_past' : 'featured.status_upcoming') }}</span>
             <span class="event-feature__type">{{ $feature['type'] }}</span>
           </div>
           <h2 id="{{ $feature['slug'] }}-title">{{ $feature['name'] }}</h2>
@@ -344,9 +331,9 @@
           @endforeach
 
           <dl class="event-feature__facts">
-            <div><dt><x-icon name="calendar" size="18" /> Date</dt><dd><time datetime="{{ $featureDate->toDateString() }}">{{ $featureDate->format('j F Y') }}</time></dd></div>
-            <div><dt><x-icon name="map-pin" size="18" /> Venue</dt><dd>{{ $feature['venue'] }}</dd></div>
-            <div><dt><x-icon name="users" size="18" /> Guests</dt><dd>{{ $feature['guests'] }}</dd></div>
+            <div><dt><x-icon name="calendar" size="18" /> {{ $page->t('featured.date_label') }}</dt><dd><time datetime="{{ $featureDate->toDateString() }}">{{ $featureDate->format('j F Y') }}</time></dd></div>
+            <div><dt><x-icon name="map-pin" size="18" /> {{ $page->t('featured.venue_label') }}</dt><dd>{{ $feature['venue'] }}</dd></div>
+            <div><dt><x-icon name="users" size="18" /> {{ $page->t('featured.guests_label') }}</dt><dd>{{ $feature['guests'] }}</dd></div>
           </dl>
 
           <ul class="chip-list event-feature__chips" aria-label="Event categories">
@@ -356,9 +343,9 @@
           </ul>
 
           @if (str_starts_with($feature['slug'], 'hilaricas'))
-            <p><a class="btn btn--primary" href="{{ route('hilaricas') }}">All HiLARICAS events, rules &amp; prizes <x-icon name="arrow-right" size="18" /></a></p>
+            <p><a class="btn btn--primary" href="{{ route('hilaricas') }}">{{ $page->t('featured.hilaricas_button') }} <x-icon name="arrow-right" size="18" /></a></p>
           @endif
-          <a class="text-link" href="{{ $feature['source_url'] }}" target="_blank" rel="noopener">Read the official event post <x-icon name="arrow-up-right" size="15" /></a>
+          <a class="text-link" href="{{ $feature['source_url'] }}" target="_blank" rel="noopener">{{ $page->t('featured.source_link_text') }} <x-icon name="arrow-up-right" size="15" /></a>
         </div>
       </div>
     </section>
@@ -369,19 +356,19 @@
     <div class="container">
       <div class="section-head section-head--media">
         <div>
-          <p class="section-label">Department Activities</p>
-          <h2 id="activities-title">Beyond SPYDER: activities all year round</h2>
-          <p class="lede">Real examples from the department's record. Select one to read the full story.</p>
+          <p class="section-label">{{ $page->t('activities.label') }}</p>
+          <h2 id="activities-title">{{ $page->t('activities.title') }}</h2>
+          <p class="lede">{{ $page->t('activities.lede') }}</p>
         </div>
-        <x-campus-photo name="college-event-stage" alt="Guests and students on stage at a college event in the auditorium" />
+        <x-campus-photo :src="$page->get('activities.image')" :alt="$page->plain('activities.alt')" />
       </div>
       <div class="grid grid--4">
-        @foreach ($activities as $activity)
+        @foreach ($page->get('activities.items', []) as $activity)
           <article class="card card--hover">
             <span class="card__icon"><x-icon :name="$activity['icon']" size="22" /></span>
-            <h3>{{ $activity['title'] }}</h3>
-            <p>{{ $activity['text'] }}</p>
-            @if ($activity['examples'])
+            <h3>{{ $page->format($activity['title']) }}</h3>
+            <p>{{ $page->format($activity['text']) }}</p>
+            @if (! empty($activity['examples']))
               <ul class="example-list">
                 @foreach ($activity['examples'] as $slug)
                   @if ($example = $achievements->get($slug))
@@ -401,8 +388,8 @@
     <section class="section section--grey" id="calendar" aria-labelledby="calendar-title">
       <div class="container">
         <div class="section-head">
-          <p class="section-label">Events &amp; Announcements</p>
-          <h2 id="calendar-title">What's happening in the department</h2>
+          <p class="section-label">{{ $page->t('calendar.label') }}</p>
+          <h2 id="calendar-title">{{ $page->t('calendar.title') }}</h2>
         </div>
         <ul class="events">
           @foreach ($eventList as $event)
@@ -433,12 +420,12 @@
     <div class="container">
       <div class="cta">
         <div>
-          <h2>Questions about SPYDER?</h2>
-          <p>Write to the organisers at {{ $s['email'] }}, or browse photos from every edition.</p>
+          <h2>{{ $page->t('cta.title') }}</h2>
+          <p>{{ $page->t('cta.text') }}</p>
         </div>
         <div class="cta__actions">
-          <a class="btn btn--primary" href="mailto:{{ $s['email'] }}">Email the organisers <x-icon name="mail" size="18" /></a>
-          <a class="btn btn--ghost-light" href="{{ route('gallery') }}">Photo gallery</a>
+          <a class="btn btn--primary" href="mailto:{{ $s['email'] }}">{{ $page->t('cta.primary_button') }} <x-icon name="mail" size="18" /></a>
+          <a class="btn btn--ghost-light" href="{{ route('gallery') }}">{{ $page->t('cta.secondary_button') }}</a>
         </div>
       </div>
     </div>

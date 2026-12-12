@@ -12,6 +12,8 @@
     appears only when it has photos. Behaviour: public/js/gallery.js (filters, motion) and
     public/js/photo-viewer.js (full-screen viewer).
     Without JavaScript every photo is visible and each tile links to the full-size image.
+    All wording: config('pages.gallery'), edited in the admin panel (Page text & banners); the
+    filter status line is passed to gallery.js in data-text-* attributes.
 --}}
 @extends('layouts.public')
 
@@ -58,7 +60,7 @@
             'photos' => $gallery['hilaricas'] ?? [],
             'logo' => ['src' => $hilaricas['logo']['red_black'], 'w' => $hilaricas['logo']['width'], 'h' => $hilaricas['logo']['height']],
             'page' => route('hilaricas'),
-            'source' => ['label' => 'the official HiLARICAS website', 'url' => $hilaricas['links']['website']],
+            'source' => $albumText->t('event_albums.hilaricas_source'),
         ],
         'spyder' => [
             'event' => 'SPYDER',
@@ -67,7 +69,7 @@
             'photos' => $gallery['spyder'] ?? [],
             'logo' => ['src' => 'assets/images/spyder/brand/spyder-wordmark-black.webp', 'w' => 1200, 'h' => 179],
             'page' => route('spyder'),
-            'source' => ['label' => 'the official SPYDER website', 'url' => $spyder['website']],
+            'source' => $albumText->t('event_albums.spyder_source'),
         ],
     ];
     foreach ($albums as $key => $album) {
@@ -168,7 +170,7 @@
       <div class="gx-hero__text">
         <nav class="breadcrumb gx-in" aria-label="Breadcrumb">
           <ol>
-            <li><a href="{{ route('home') }}">Home</a></li>
+            <li><a href="{{ route('home') }}">{{ \App\Support\PageContent::for('site')->t('breadcrumb_home') }}</a></li>
             <li aria-current="page">{{ $page->plain('hero.eyebrow') }}</li>
           </ol>
         </nav>
@@ -206,12 +208,13 @@
   {{-- ===== Event galleries: HiLARICAS and SPYDER, each its own section and album ===== --}}
   @foreach ($albums as $key => $album)
     @continue(! count($album['photos']))
+    @php $albumPage = \App\Support\PageContent::for('gallery', ['event' => $album['event'], 'count' => count($album['photos'])]); @endphp
     <section @class(['section', 'gx-event', 'gx-event--'.$key, 'section--grey' => $loop->odd]) id="{{ $key }}" aria-labelledby="gx-{{ $key }}-title">
       <div class="container">
         <div class="gx-event__head gx-reveal">
           <div class="gx-event__intro">
             <img class="gx-event__logo" src="{{ asset($album['logo']['src']) }}" alt="" width="{{ $album['logo']['w'] }}" height="{{ $album['logo']['h'] }}" loading="lazy" decoding="async">
-            <p class="section-label">Event gallery</p>
+            <p class="section-label">{{ $albumPage->t('event_albums.label') }}</p>
             <h2 id="gx-{{ $key }}-title">{{ $album['title'] }}</h2>
             <p class="lede">{{ $album['lede'] }}</p>
             @if ($album['years']->isNotEmpty())
@@ -223,8 +226,8 @@
             @endif
           </div>
           <div class="gx-event__actions">
-            <button type="button" class="btn btn--primary" data-gx-start="gx-album-{{ $key }}" hidden><x-icon name="image" size="18" /> View gallery <span class="gx-event__count">{{ count($album['photos']) }}</span></button>
-            <a class="btn btn--ghost" href="{{ $album['page'] }}">Visit the {{ $album['event'] }} page <x-icon name="arrow-right" size="18" /></a>
+            <button type="button" class="btn btn--primary" data-gx-start="gx-album-{{ $key }}" hidden><x-icon name="image" size="18" /> {{ $albumPage->t('event_albums.view_button') }} <span class="gx-event__count">{{ count($album['photos']) }}</span></button>
+            <a class="btn btn--ghost" href="{{ $album['page'] }}">{{ $albumPage->t('event_albums.visit_button') }} <x-icon name="arrow-right" size="18" /></a>
           </div>
         </div>
 
@@ -248,10 +251,10 @@
 
         @if (count($album['photos']) > $albumPreview)
           <p class="gx-event__more">
-            <button type="button" class="btn btn--ghost" data-gx-expand="gx-album-{{ $key }}" aria-controls="gx-album-{{ $key }}" aria-expanded="false" hidden><span data-gx-expand-label>Show all {{ count($album['photos']) }} {{ $album['event'] }} photos</span> <x-icon name="chevron-down" size="18" /></button>
+            <button type="button" class="btn btn--ghost" data-gx-expand="gx-album-{{ $key }}" aria-controls="gx-album-{{ $key }}" aria-expanded="false" hidden><span data-gx-expand-label>{{ $albumPage->t('event_albums.show_all') }}</span> <x-icon name="chevron-down" size="18" /></button>
           </p>
         @endif
-        <p class="source-note"><x-icon name="image" size="16" /> {{ $album['event'] }} photos from <a href="{{ $album['source']['url'] }}" target="_blank" rel="noopener">{{ $album['source']['label'] }}</a>.</p>
+        <p class="source-note"><x-icon name="image" size="16" /> {{ $album['source'] }}</p>
       </div>
     </section>
   @endforeach
@@ -261,10 +264,10 @@
     <div class="container">
       <div class="gx-browse__head gx-reveal">
         <div>
-          <p class="section-label">Department photos</p>
-          <h2 id="gx-browse-title">Achievements, celebrations and campus</h2>
+          <p class="section-label">{{ $page->t('browse.label') }}</p>
+          <h2 id="gx-browse-title">{{ $page->t('browse.title') }}</h2>
         </div>
-        <p class="gx-browse__hint">Select a photo for full-screen viewing. Use the arrow keys or swipe to move between photos.</p>
+        <p class="gx-browse__hint">{{ $page->t('browse.hint') }}</p>
       </div>
     </div>
 
@@ -273,7 +276,7 @@
       <div class="container">
         <div class="gx-filters__track" role="group" aria-label="Filter photos by category">
           <span class="gx-filters__ink" aria-hidden="true"></span>
-          <button type="button" class="gx-chip" data-gx-filter="all" aria-pressed="true">All <span>{{ count($photos) }}</span></button>
+          <button type="button" class="gx-chip" data-gx-filter="all" aria-pressed="true">{{ $page->t('browse.filter_all') }} <span>{{ count($photos) }}</span></button>
           @foreach ($filters as $key => $label)
             <button type="button" class="gx-chip" data-gx-filter="{{ $key }}" aria-pressed="false">{{ $label }} <span>{{ $counts[$key] }}</span></button>
           @endforeach
@@ -282,7 +285,8 @@
     </div>
 
     <div class="container">
-      <p class="gx-status" data-gx-status aria-live="polite">Showing all {{ count($photos) }} photos</p>
+      @php $statusText = \App\Support\PageContent::for('gallery', ['count' => '{count}', 'category' => '{category}']); @endphp
+      <p class="gx-status" data-gx-status aria-live="polite" data-text-all="{{ $statusText->plain('browse.status_all') }}" data-text-one="{{ $statusText->plain('browse.status_one') }}" data-text-many="{{ $statusText->plain('browse.status_many') }}">{{ \App\Support\PageContent::for('gallery', ['count' => count($photos)])->t('browse.status_all') }}</p>
 
       <ul class="gx-grid" data-gx-grid>
         @foreach ($photos as $photo)
@@ -305,7 +309,7 @@
         @endforeach
       </ul>
 
-      <p class="source-note"><x-icon name="image" size="16" /> Achievement photos from the department's official <a href="{{ $spyder['website'] }}" target="_blank" rel="noopener">SPYDER website</a>.</p>
+      <p class="source-note"><x-icon name="image" size="16" /> {{ $page->t('browse.source') }}</p>
     </div>
   </section>
 
@@ -313,12 +317,12 @@
     <div class="container">
       <div class="cta">
         <div>
-          <h2>Have photos from a department event?</h2>
-          <p>Faculty and students can share photos of workshops, seminars and other department events with the department office so they can be added to this gallery.</p>
+          <h2>{{ $page->t('cta.title') }}</h2>
+          <p>{{ $page->t('cta.text') }}</p>
         </div>
         <div class="cta__actions">
-          <a class="btn btn--primary" href="{{ route('contact') }}">Contact the department <x-icon name="arrow-right" size="18" /></a>
-          <a class="btn btn--ghost-light" href="{{ route('events') }}">See the events</a>
+          <a class="btn btn--primary" href="{{ route('contact') }}">{{ $page->t('cta.primary_button') }} <x-icon name="arrow-right" size="18" /></a>
+          <a class="btn btn--ghost-light" href="{{ route('events') }}">{{ $page->t('cta.secondary_button') }}</a>
         </div>
       </div>
     </div>

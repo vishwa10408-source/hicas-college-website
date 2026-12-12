@@ -19,7 +19,7 @@
   <div class="container page-hero__inner">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <ol>
-        <li><a href="{{ route('home') }}">Home</a></li>
+        <li><a href="{{ route('home') }}">{{ \App\Support\PageContent::for('site')->t('breadcrumb_home') }}</a></li>
         <li aria-current="page">{{ $eyebrow }}</li>
       </ol>
     </nav>

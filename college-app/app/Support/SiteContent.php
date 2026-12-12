@@ -72,7 +72,7 @@ class SiteContent
         // page text, banners and page photos (module M3, App\Support\PageContent)
         'pages' => [
             'home', 'about', 'faq', 'programme', 'faculty', 'facilities', 'events', 'spyder', 'hilaricas',
-            'gallery', 'achievements', 'student-life', 'careers', 'news', 'contact',
+            'gallery', 'achievements', 'student-life', 'careers', 'news', 'contact', 'site',
         ],
     ];
 
@@ -134,7 +134,9 @@ class SiteContent
                 $content[$group][$key] = in_array("{$group}.{$key}", self::TABLE_KEYS, true)
                     ? $this->fromTable($group, $key, $programmes)
                     // a setting missing from the database falls back to the config file value
-                    : (array_key_exists($key, $settings[$group] ?? []) ? $settings[$group][$key] : $this->fileValue($group, $key));
+                    : (array_key_exists($key, $settings[$group] ?? [])
+                        ? ($group === 'pages' ? self::withMissingKeys($settings[$group][$key], $this->fileValue($group, $key)) : $settings[$group][$key])
+                        : $this->fileValue($group, $key));
             }
         }
 
@@ -196,6 +198,14 @@ class SiteContent
                     $setting = SiteSetting::query()->firstOrCreate(['group' => $group, 'key' => $key], ['value' => $file[$key]]);
                     if ($setting->wasRecentlyCreated) {
                         $added['site_settings'] = ($added['site_settings'] ?? 0) + 1;
+                    } elseif ($group === 'pages') {
+                        // page text gained new sections: add only the missing parts, keep every stored value
+                        $merged = self::withMissingKeys($setting->value, $file[$key]);
+                        if ($merged !== $setting->value) {
+                            $setting->value = $merged;
+                            $setting->save();
+                            $added['page text sections'] = ($added['page text sections'] ?? 0) + 1;
+                        }
                     }
                 }
             }
@@ -246,6 +256,24 @@ class SiteContent
         self::flush();
 
         return $added;
+    }
+
+    /**
+     * $stored with every key of $defaults that it does not have yet (recursively, for
+     * named keys only). Stored values, including edited lists, are never changed.
+     */
+    public static function withMissingKeys(mixed $stored, mixed $defaults): mixed
+    {
+        if (! is_array($stored) || ! is_array($defaults) || array_is_list($defaults)) {
+            return $stored;
+        }
+
+        $result = [];
+        foreach ($defaults as $k => $default) {      // the file's order, so new sections sit where they belong
+            $result[$k] = array_key_exists($k, $stored) ? self::withMissingKeys($stored[$k], $default) : $default;
+        }
+
+        return $result + $stored;                     // keys only in the database are kept too
     }
 
     /** Maps a list to table rows with sort_order 1, 2, 3 ... in the original order. */

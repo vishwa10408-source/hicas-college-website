@@ -29,5 +29,5 @@
       @endforeach
     </div>
   </div>
-  <p class="rankings__source container">Source: <a href="{{ $rankings['source'] }}" target="_blank" rel="noopener">hindusthan.net</a></p>
+  <p class="rankings__source container">{{ \App\Support\PageContent::for('site')->t('rankings_source') }}</p>
 </section>

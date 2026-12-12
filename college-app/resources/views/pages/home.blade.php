@@ -163,14 +163,13 @@
             <img src="{{ asset($page->get('news.spotlight_image')) }}" alt="{{ $page->plain('news.spotlight_alt') }}"{{ PageContent::size($page->get('news.spotlight_image')) }} loading="lazy">
           </div>
           <div class="spotlight__body">
-            <span @class(['status-pill', 'is-past' => $spyderPast, 'is-upcoming' => ! $spyderPast])>{{ $spyderPast ? 'Completed' : 'Upcoming' }}</span>
+            <span @class(['status-pill', 'is-past' => $spyderPast, 'is-upcoming' => ! $spyderPast])>{{ $page->t($spyderPast ? 'news.spotlight_status_past' : 'news.spotlight_status_upcoming') }}</span>
             <h3>{{ $spyder['name'] }} {{ $spyder['edition'] }}</h3>
             <p>{{ $page->t('news.spotlight_text') }}</p>
             <div class="countdown" data-countdown="{{ $spyderDate->toDateString() }}T09:30:00+05:30" hidden aria-label="Time left until SPYDER">
-              <div><strong>00</strong><span>Days</span></div>
-              <div><strong>00</strong><span>Hours</span></div>
-              <div><strong>00</strong><span>Min</span></div>
-              <div><strong>00</strong><span>Sec</span></div>
+              @foreach ($page->get('news.spotlight_countdown', []) as $unit)
+                <div><strong>00</strong><span>{{ $page->format($unit) }}</span></div>
+              @endforeach
             </div>
             <ul class="meta-list">
               <li><x-icon name="calendar" size="16" /> <span><strong>{{ $spyderDate->format('j F Y') }}</strong></span></li>

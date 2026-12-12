@@ -8,6 +8,7 @@
     $spyder = config('spyder');
     $deadline = \Illuminate\Support\Carbon::parse($spyder['registration_deadline'], 'Asia/Kolkata');
     $registrationOpen = ! $deadline->copy()->endOfDay()->isPast();
+    $wording = \App\Support\PageContent::for('spyder');   // Page text & banners > SPYDER page > Who
 @endphp
 <div class="gold-cards">
   @foreach ($spyder['categories'] as $category)
@@ -20,9 +21,9 @@
   @endforeach
   <article class="gold-card gold-card--deadline">
     @include('partials.gold-card-frame')
-    <h3 class="gold-card__title">Last Date for Registration</h3>
+    <h3 class="gold-card__title">{{ $wording->t('who.deadline_title') }}</h3>
     <p class="gold-card__text">
-      {{ $registrationOpen ? 'The clock is ticking! Register now to guarantee your place.' : 'Registration for this edition has closed.' }}
+      {{ $wording->t($registrationOpen ? 'who.deadline_open' : 'who.deadline_closed') }}
     </p>
     <p class="gold-card__date"><time datetime="{{ $deadline->toDateString() }}">{{ $deadline->format('d F Y') }}</time></p>
   </article>

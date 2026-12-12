@@ -1,20 +1,23 @@
 {{--
-    Contact page. College-level details are real (from the existing site);
-    department-level details appear once they are filled in.
+    Contact page. Addresses, phone numbers and emails come from Department profile > Contact
+    (as {placeholders}); department-level office details appear once they are filled in.
+    All wording, links and the campus photo: config('pages.contact'), edited in the admin panel
+    (Page text & banners).
     No contact form yet - a working, validated form is planned for a later module.
 --}}
 @extends('layouts.public')
 
 
 @php
+    use App\Support\PageContent;
+    use App\Support\SiteLink;
+
     $dept = config('department');
     $c = $dept['contact'];
     $tel = fn (?string $number) => $number ? preg_replace('/[^+\d]/', '', $number) : null;
-@endphp
-
-@php
-    // banner and search-engine text: config('pages.contact'), edited in the admin panel
-    $page = \App\Support\PageContent::for('contact');
+    $page = PageContent::for('contact');
+    // a card's text may run over several lines (e.g. the address)
+    $lines = fn (?string $text) => new \Illuminate\Support\HtmlString(collect(preg_split('/\R/', (string) $text))->map(fn ($line) => $page->format($line)->toHtml())->implode('<br>'));
 @endphp
 
 @section('title', $page->plain('meta.title'))
@@ -26,39 +29,22 @@
   <section class="section">
     <div class="container">
       <div class="grid grid--4">
-        <article class="contact-card">
-          <span class="contact-card__icon"><x-icon name="map-pin" /></span>
-          <div>
-            <h3>Address</h3>
-            <p>{{ $dept['name'] }},<br>{{ $dept['college'] }} ({{ $dept['programme_facts']['affiliation'] }}),<br>{{ $c['address'] }} - {{ $c['postcode'] }}</p>
-            <a class="text-link" href="{{ $c['map_url'] }}" target="_blank" rel="noopener">Open in Google Maps <x-icon name="arrow-up-right" size="15" /></a>
-          </div>
-        </article>
-        <article class="contact-card">
-          <span class="contact-card__icon"><x-icon name="phone" /></span>
-          <div>
-            <h3>Phone</h3>
-            <p><a href="tel:{{ $tel($c['phone']) }}">{{ $c['phone'] }}</a></p>
-            <p class="person__meta">College office</p>
-          </div>
-        </article>
-        <article class="contact-card">
-          <span class="contact-card__icon"><x-icon name="mail" /></span>
-          <div>
-            <h3>Email</h3>
-            <p><a href="mailto:{{ $c['email'] }}">{{ $c['email'] }}</a></p>
-            <p class="person__meta">General enquiries</p>
-          </div>
-        </article>
-        <article class="contact-card">
-          <span class="contact-card__icon"><x-icon name="sparkles" /></span>
-          <div>
-            <h3>SPYDER symposium</h3>
-            <p><a href="mailto:{{ $c['spyder_email'] }}">{{ $c['spyder_email'] }}</a></p>
-            <p class="person__meta">Event registration, rules and certificates</p>
-            <a class="text-link" href="{{ route('events') }}">SPYDER details <x-icon name="arrow-right" size="15" /></a>
-          </div>
-        </article>
+        @foreach ($page->get('cards', []) as $card)
+          @php $href = filled($card['link'] ?? null) ? PageContent::href($page->plainText($card['link'])) : null; $ext = SiteLink::isExternal($page->plainText($card['link'] ?? '')); @endphp
+          <article class="contact-card">
+            <span class="contact-card__icon"><x-icon :name="$card['icon']" /></span>
+            <div>
+              <h3>{{ $page->format($card['title']) }}</h3>
+              <p>{{ $lines($card['text'] ?? '') }}</p>
+              @if (filled($card['note'] ?? null))
+                <p class="person__meta">{{ $page->format($card['note']) }}</p>
+              @endif
+              @if ($href && filled($card['link_text'] ?? null))
+                <a class="text-link" href="{{ $href }}" @if ($ext) target="_blank" rel="noopener" @endif>{{ $page->format($card['link_text']) }} <x-icon :name="$ext ? 'arrow-up-right' : 'arrow-right'" size="15" /></a>
+              @endif
+            </div>
+          </article>
+        @endforeach
       </div>
     </div>
   </section>
@@ -66,15 +52,15 @@
   <section class="section section--mint">
     <div class="container split split--top">
       <div class="prose">
-        <p class="section-label">Department Office</p>
-        <h2>{{ $dept['name'] }}</h2>
-        <p class="lede">For questions about the {{ $dept['programme'] }} programme, classes or department activities.</p>
+        <p class="section-label">{{ $page->t('office.label') }}</p>
+        <h2>{{ $page->t('office.title') }}</h2>
+        <p class="lede">{{ $page->t('office.lede') }}</p>
         @php
             $office = [
-                'Location' => $c['office_location'],
-                'Office hours' => $c['office_hours'],
-                'Department email' => ['text' => $c['department_email'], 'href' => 'mailto:'.$c['department_email']],
-                'Department phone' => ['text' => $c['department_phone'], 'href' => 'tel:'.$tel($c['department_phone'])],
+                $page->plain('office.location_label') => $c['office_location'],
+                $page->plain('office.hours_label') => $c['office_hours'],
+                $page->plain('office.email_label') => ['text' => $c['department_email'], 'href' => 'mailto:'.$c['department_email']],
+                $page->plain('office.phone_label') => ['text' => $c['department_phone'], 'href' => 'tel:'.$tel($c['department_phone'])],
             ];
             $hasOffice = filled($c['office_location']) || filled($c['office_hours']) || filled($c['department_email']) || filled($c['department_phone']);
         @endphp
@@ -83,21 +69,21 @@
         @else
           {{-- Until the department's own office details are added, list the channels that reach it today --}}
           <ul class="check-list">
-            <li><span class="check-list__icon"><x-icon name="phone" size="16" /></span><div><strong>Call the college office</strong><a href="tel:{{ $tel($c['phone']) }}">{{ $c['phone'] }}</a>, and ask for the {{ $dept['name'] }}.</div></li>
-            <li><span class="check-list__icon"><x-icon name="mail" size="16" /></span><div><strong>Email the college</strong><a href="mailto:{{ $c['email'] }}">{{ $c['email'] }}</a>, mentioning "{{ $dept['programme_short'] }}" in the subject.</div></li>
-            <li><span class="check-list__icon"><x-icon name="sparkles" size="16" /></span><div><strong>{{ config('spyder.name') }} &amp; events</strong><a href="mailto:{{ $c['spyder_email'] }}">{{ $c['spyder_email'] }}</a> for symposium registration, rules and certificates.</div></li>
+            @foreach ($page->get('office.channels', []) as $channel)
+              <li><span class="check-list__icon"><x-icon :name="$channel['icon']" size="16" /></span><div><strong>{{ $page->format($channel['title']) }}</strong>{{ $page->format($channel['text']) }}</div></li>
+            @endforeach
           </ul>
         @endif
       </div>
       <div class="media-stack">
-        <x-campus-photo name="campus-aerial-gardens" class="photo--landscape" caption="{{ $dept['city'] }} campus" alt="Aerial view of the {{ $dept['college'] }} campus with its gardens and pathways" />
+        <x-campus-photo :src="$page->get('office.image')" class="photo--landscape" :caption="$page->plain('office.caption')" :alt="$page->plain('office.alt')" />
       <div class="card">
         <span class="card__icon"><x-icon name="graduation-cap" size="24" /></span>
-        <h3>Admission enquiries</h3>
-        <p>Applications to {{ $dept['college'] }} are made through the official admission portal, which also has the latest admission information.</p>
+        <h3>{{ $page->t('admission.title') }}</h3>
+        <p>{{ $page->t('admission.text') }}</p>
         <div class="hero__actions">
-          <a class="btn btn--primary" href="{{ $dept['links']['admissions'] }}" target="_blank" rel="noopener">Admission portal <x-icon name="arrow-up-right" size="18" /></a>
-          <a class="btn btn--ghost" href="{{ $dept['links']['college'] }}" target="_blank" rel="noopener">College website</a>
+          <a class="btn btn--primary" href="{{ $dept['links']['admissions'] }}" target="_blank" rel="noopener">{{ $page->t('admission.primary_button') }} <x-icon name="arrow-up-right" size="18" /></a>
+          <a class="btn btn--ghost" href="{{ $dept['links']['college'] }}" target="_blank" rel="noopener">{{ $page->t('admission.secondary_button') }}</a>
         </div>
       </div>
       </div>
@@ -108,35 +94,22 @@
   <section class="section" aria-labelledby="who-title">
     <div class="container">
       <div class="section-head section-head--center">
-        <p class="section-label">Quick Guide</p>
-        <h2 id="who-title">Who to contact for what</h2>
-        <p class="lede">Reaching the right office first gets you a faster answer.</p>
+        <p class="section-label">{{ $page->t('guide.label') }}</p>
+        <h2 id="who-title">{{ $page->t('guide.title') }}</h2>
+        <p class="lede">{{ $page->t('guide.lede') }}</p>
       </div>
       <div class="grid grid--4">
-        <article class="card card--hover">
-          <span class="card__icon"><x-icon name="graduation-cap" size="22" /></span>
-          <h3>Admissions</h3>
-          <p>Applications, dates and the admission process.</p>
-          <a class="text-link" href="{{ $dept['links']['admissions'] }}" target="_blank" rel="noopener">Admission portal <x-icon name="arrow-up-right" size="15" /></a>
-        </article>
-        <article class="card card--hover">
-          <span class="card__icon"><x-icon name="book-open" size="22" /></span>
-          <h3>Programme &amp; classes</h3>
-          <p>Questions about the B.Sc. IT course, subjects and department activities.</p>
-          <a class="text-link" href="{{ route('programme') }}">About the programme <x-icon name="arrow-right" size="15" /></a>
-        </article>
-        <article class="card card--hover">
-          <span class="card__icon"><x-icon name="building" size="22" /></span>
-          <h3>College office</h3>
-          <p>Fees, certificates, documents and general college matters.</p>
-          <a class="text-link" href="tel:{{ $tel($c['phone']) }}">Call {{ $c['phone'] }} <x-icon name="arrow-right" size="15" /></a>
-        </article>
-        <article class="card card--hover">
-          <span class="card__icon"><x-icon name="map-pin" size="22" /></span>
-          <h3>Visiting campus</h3>
-          <p>Call ahead to confirm timings and whom to meet before you travel.</p>
-          <a class="text-link" href="{{ $c['map_url'] }}" target="_blank" rel="noopener">Get directions <x-icon name="arrow-up-right" size="15" /></a>
-        </article>
+        @foreach ($page->get('guide.items', []) as $item)
+          @php $href = filled($item['link'] ?? null) ? PageContent::href($page->plainText($item['link'])) : null; $ext = SiteLink::isExternal($page->plainText($item['link'] ?? '')); @endphp
+          <article class="card card--hover">
+            <span class="card__icon"><x-icon :name="$item['icon']" size="22" /></span>
+            <h3>{{ $page->format($item['title']) }}</h3>
+            <p>{{ $page->format($item['text']) }}</p>
+            @if ($href && filled($item['link_text'] ?? null))
+              <a class="text-link" href="{{ $href }}" @if ($ext) target="_blank" rel="noopener" @endif>{{ $page->format($item['link_text']) }} <x-icon :name="$ext ? 'arrow-up-right' : 'arrow-right'" size="15" /></a>
+            @endif
+          </article>
+        @endforeach
       </div>
     </div>
   </section>
@@ -145,38 +118,18 @@
   <section class="section section--grey" aria-labelledby="contact-faq-title">
     <div class="container">
       <div class="section-head section-head--center">
-        <p class="section-label">Questions &amp; Answers</p>
-        <h2 id="contact-faq-title">Common questions</h2>
+        <p class="section-label">{{ $page->t('faq.label') }}</p>
+        <h2 id="contact-faq-title">{{ $page->t('faq.title') }}</h2>
       </div>
       <div class="faq">
-        <details>
-          <summary>Where can I find admission dates and fees? <x-icon name="chevron-down" /></summary>
-          <div class="faq__answer">
-            <p>The latest admission information is published on the
-              <a href="{{ $dept['links']['admissions'] }}" target="_blank" rel="noopener">college admission portal</a>.
-              For fee details, please call the college office.</p>
-          </div>
-        </details>
-        <details>
-          <summary>Can I visit the campus before applying? <x-icon name="chevron-down" /></summary>
-          <div class="faq__answer">
-            <p>Please call the college office on <a href="tel:{{ $tel($c['phone']) }}">{{ $c['phone'] }}</a>
-              to check visiting timings before you travel.</p>
-          </div>
-        </details>
-        <details>
-          <summary>I have a question about the B.Sc. IT syllabus. Who should I ask? <x-icon name="chevron-down" /></summary>
-          <div class="faq__answer">
-            <p>Start with the <a href="{{ route('programme') }}">programme page</a>, which has a year-by-year overview.
-              For anything else, contact the department office using the details above.</p>
-          </div>
-        </details>
-        <details>
-          <summary>How quickly will I get a reply to my email? <x-icon name="chevron-down" /></summary>
-          <div class="faq__answer">
-            <p>Response times can vary. For urgent matters, calling the college office is usually the fastest option.</p>
-          </div>
-        </details>
+        @foreach ($page->get('faq.items', []) as $item)
+          <details>
+            <summary>{{ $page->format($item['question']) }} <x-icon name="chevron-down" /></summary>
+            <div class="faq__answer">
+              <p>{{ $page->format($item['answer']) }}</p>
+            </div>
+          </details>
+        @endforeach
       </div>
     </div>
   </section>

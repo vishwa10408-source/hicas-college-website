@@ -285,7 +285,7 @@ final class Field
             'repeater' => $this->repeaterValue(is_array($raw) ? $raw : [], $request, $current, $uploader, $filePrefix === null ? $key : $filePrefix.'.'.$key),
             default => $this->acceptsFile && ($file = $request->file($fileKey))
                 ? $uploader->storeDocument($file)
-                : (self::blank($raw) ? ($current === '' ? '' : null) : trim((string) $raw)),   // an empty value stays as it was stored
+                : (self::blank($raw) ? ($current === '' ? '' : null) : str_replace(["\r\n", "\r"], "\n", trim((string) $raw))),   // an empty value stays as it was stored; line breaks saved as \n
         };
     }
 

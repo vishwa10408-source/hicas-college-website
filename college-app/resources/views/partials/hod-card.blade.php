@@ -9,7 +9,8 @@
 @php
     $dept = config('department');
     $hod = $dept['hod'];
-    $action ??= ['href' => route('contact'), 'text' => 'Contact the department'];
+    $card = \App\Support\PageContent::for('faculty');   // wording: Page text & banners > Faculty > Hod card
+    $action ??= ['href' => route('contact'), 'text' => $card->plain('hod_card.button')];
 @endphp
 <article class="hod">
   <div class="person__photo">
@@ -29,18 +30,18 @@
     @if (filled($hod['message']))
       <blockquote class="hod__quote"><x-icon name="quote" size="26" /><p>{{ $hod['message'] }}</p></blockquote>
     @else
-      <p class="hod__text">The Head of the Department leads the department's undergraduate and postgraduate programmes, its faculty team and student activities such as the {{ config('spyder.name') }} national-level technical symposium.</p>
+      <p class="hod__text">{{ $card->t('hod_card.text') }}</p>
     @endif
     <x-facts class="details--spaced" :items="[
-        'Qualification' => $hod['qualification'],
-        'Email' => ['text' => $hod['email'], 'href' => 'mailto:'.$hod['email']],
+        $card->plain('hod_card.qualification_label') => $hod['qualification'],
+        $card->plain('hod_card.email_label') => ['text' => $hod['email'], 'href' => 'mailto:'.$hod['email']],
     ]" />
     <p class="hod__actions">
       <a class="btn btn--primary btn--sm" href="{{ $action['href'] }}">{{ $action['text'] }} <x-icon name="arrow-right" size="16" /></a>
       @if (! empty($hod['profile']))
         @php preg_match('~/profile/(\d+)~', $hod['profile'], $hodId); @endphp
         {{-- on the Faculty page, faculty.js opens the research panel instead (elsewhere: the Vidwan page) --}}
-        <a class="btn btn--ghost btn--sm" href="{{ $hod['profile'] }}" target="_blank" rel="noopener" @isset($hodId[1]) data-rp-open="rp-{{ $hodId[1] }}" @endisset>Research profile <x-icon name="arrow-up-right" size="16" /></a>
+        <a class="btn btn--ghost btn--sm" href="{{ $hod['profile'] }}" target="_blank" rel="noopener" @isset($hodId[1]) data-rp-open="rp-{{ $hodId[1] }}" @endisset>{{ $card->t('hod_card.research_button') }} <x-icon name="arrow-up-right" size="16" /></a>
       @endif
     </p>
   </div>

@@ -13,12 +13,10 @@
       <tbody>
         @foreach ($pages as $key => [$label, $route])
           @php
-              $content = config('pages.'.$key, []);
               $parts = match (true) {
                   $key === 'faq' => 'Questions and answers',
-                  in_array($key, ['home', 'about'], true) => 'All text and photos of the page',
-                  isset($content['hero']) => 'Banner and search-engine text',
-                  default => 'Browser tab title and search-engine text',
+                  $key === 'site' => 'Menu labels, footer text and links, page-not-found text',
+                  default => 'All text and photos of the page',
               };
           @endphp
           <tr>

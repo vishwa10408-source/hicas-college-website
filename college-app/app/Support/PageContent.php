@@ -34,21 +34,22 @@ final class PageContent
         'about' => ['About the Department', 'about', []],
         'faq' => ['Frequently asked questions (Home and Programme)', 'home', []],
         'programme' => ['Programme', 'programme', []],
-        'faculty' => ['Faculty', 'faculty', ['faculty_count']],
+        'faculty' => ['Faculty', 'faculty', ['faculty_count', 'hod_name', 'research_checked']],
         'facilities' => ['Labs & Facilities', 'facilities', []],
-        'events' => ['Events', 'events', []],
-        'spyder' => ['SPYDER page', 'spyder', []],
-        'hilaricas' => ['HiLARICAS page', 'hilaricas', []],
-        'gallery' => ['Gallery', 'gallery', ['photo_count']],
+        'events' => ['Events', 'events', ['technical_count', 'non_technical_count', 'coordinators', 'edition_count', 'first_edition', 'last_edition', 'photos', 'year']],
+        'spyder' => ['SPYDER page', 'spyder', ['technical_count', 'non_technical_count', 'last_edition', 'spyder_day_month', 'level', 'rule_count']],
+        'hilaricas' => ['HiLARICAS page', 'hilaricas', ['event_count', 'legacy_years', 'fest_type', 'fest_date', 'start_time', 'registration_time', 'registration_fee', 'year']],
+        'gallery' => ['Gallery', 'gallery', ['photo_count', 'event', 'count', 'category']],
         'achievements' => ['Achievements', 'achievements', ['first_year', 'last_year', 'best_department_year']],
         'student-life' => ['Student Corner', 'student-life', ['project_count', 'organiser_count']],
         'careers' => ['Placements & Careers', 'careers', []],
         'news' => ['News & Resources', 'news', ['announcement_count', 'download_count', 'resource_count']],
         'contact' => ['Contact', 'contact', []],
+        'site' => ['Header, footer & shared text', 'home', ['event', 'count']],
     ];
 
     /** Tokens whose value is a web address (allowed as a whole link value). */
-    public const URL_TOKENS = ['source_url', 'admissions_url', 'college_url', 'certificate_url', 'management_source'];
+    public const URL_TOKENS = ['source_url', 'admissions_url', 'college_url', 'certificate_url', 'management_source', 'spyder_website', 'map_url', 'gallery_source_url', 'achievements_source_url', 'hilaricas_website', 'spyder_link', 'rankings_source_url'];
 
     private const TOKEN = '/\{([a-z0-9_]+)\}/';
 
@@ -77,9 +78,9 @@ final class PageContent
     }
 
     /** Escaped text of the value at $path, tokens filled in, markup applied. */
-    public function t(string $path, string $em = 'em'): HtmlString
+    public function t(string $path, string $em = 'em', ?string $linkClass = null): HtmlString
     {
-        return $this->format((string) $this->get($path, ''), $em);
+        return $this->format((string) $this->get($path, ''), $em, $linkClass);
     }
 
     /** Plain text (no HTML) of the value at $path, for attributes and meta tags. */
@@ -92,7 +93,7 @@ final class PageContent
      * Escapes $text, fills in tokens and turns **bold**, *em* and [text](link) into HTML.
      * $em: the tag used for *...*, e.g. 'span class="ry-shine"'.
      */
-    public function format(?string $text, string $em = 'em'): HtmlString
+    public function format(?string $text, string $em = 'em', ?string $linkClass = null): HtmlString
     {
         $text = (string) $text;
         // tokens become placeholders first, so a value containing * or [ ] is never read as markup
@@ -109,7 +110,7 @@ final class PageContent
         $html = e($text);
         $restore = fn (string $s, bool $escape) => preg_replace_callback("/\x01(\d+)\x02/", fn ($m) => $escape ? e($values[$m[1]]) : $values[$m[1]], $s);
 
-        $html = preg_replace_callback('/\[([^\]]+)\]\(([^)\s]+)\)/', function ($m) use ($restore) {
+        $html = preg_replace_callback('/\[([^\]]+)\]\(([^)\s]+)\)/', function ($m) use ($restore, $linkClass) {
             $link = trim(html_entity_decode($restore($m[2], false), ENT_QUOTES | ENT_HTML5));
             $href = self::href($link);
             if ($href === null) {
@@ -117,7 +118,7 @@ final class PageContent
             }
             $external = SiteLink::isExternal($link);
 
-            return '<a href="'.e($href).'"'.($external ? ' target="_blank" rel="noopener"' : '').'>'.$m[1].'</a>';
+            return '<a'.($linkClass ? ' class="'.e($linkClass).'"' : '').' href="'.e($href).'"'.($external ? ' target="_blank" rel="noopener"' : '').'>'.$m[1].'</a>';
         }, $html);
 
         $tag = trim($em);
@@ -213,6 +214,13 @@ final class PageContent
         if (preg_match('~^https?://\S+$~i', $link)) {
             return $link;
         }
+        // an email address or a phone number, e.g. mailto:{submission_email} or tel:+914224440555
+        if (str_starts_with($link, 'mailto:') && filter_var(substr($link, 7), FILTER_VALIDATE_EMAIL)) {
+            return $link;
+        }
+        if (preg_match('~^tel:\+?[0-9]{6,15}$~', $link)) {
+            return $link;
+        }
         if (preg_match('~^([a-z0-9-]+)(#[A-Za-z0-9_-]+)?$~', $link, $m) && Route::has($m[1]) && ! str_starts_with($m[1], 'admin')) {
             return SiteLink::href($link);
         }
@@ -245,6 +253,11 @@ final class PageContent
         } catch (\Throwable) {
             $spyderDate = null;
         }
+        try {
+            $spyderDeadline = filled($spyder['registration_deadline'] ?? null) ? Carbon::parse($spyder['registration_deadline']) : null;
+        } catch (\Throwable) {
+            $spyderDeadline = null;
+        }
 
         return [
             'department' => $dept['name'] ?? null,
@@ -267,6 +280,9 @@ final class PageContent
             'address' => $contact['address'] ?? null,
             'postcode' => $contact['postcode'] ?? null,
             'phone' => $contact['phone'] ?? null,
+            'email' => $contact['email'] ?? null,
+            'map_url' => $contact['map_url'] ?? null,
+            'phone_digits' => preg_replace('/[^+\d]/', '', (string) ($contact['phone'] ?? '')),
             'spyder_email' => $contact['spyder_email'] ?? null,
             'source_url' => $dept['source_url'] ?? null,
             'admissions_url' => $dept['links']['admissions'] ?? null,
@@ -280,13 +296,24 @@ final class PageContent
             'spyder_organiser' => $spyder['organiser'] ?? null,
             'spyder_venue' => $spyder['venue'] ?? null,
             'spyder_date' => $spyderDate?->format('j F Y'),
+            'spyder_date_long' => $spyderDate?->format('l, j F Y'),
             'spyder_date_short' => $spyderDate?->format('j M Y'),
             'spyder_event_count' => count($spyder['events'] ?? []),
             'spyder_editions' => $spyderPhotos->pluck('year')->unique()->count(),
             'first_spyder_year' => $spyderPhotos->min('year'),
             'certificate_url' => $spyder['certificate_url'] ?? null,
+            'spyder_website' => $spyder['website'] ?? null,
+            'gallery_source_url' => config('gallery.source_url'),
+            'achievements_source_url' => config('achievements.source_url'),
+            'spyder_link' => $dept['links']['spyder'] ?? null,
+            'rankings_source_url' => config('rankings.source'),
+            'current_year' => now()->year,
+            'spyder_contact_email' => $spyder['email'] ?? null,
+            'submission_email' => $spyder['submission_email'] ?? null,
+            'spyder_registration_deadline' => $spyderDeadline?->format('j F Y'),
             'hilaricas_name' => config('hilaricas.name'),
             'hilaricas_edition' => config('hilaricas.edition'),
+            'hilaricas_website' => config('hilaricas.links.website'),
             'achievement_count' => $achievements->count(),
             'first_achievement_year' => substr((string) $achievements->min('date'), 0, 4),
             'recruiter_count' => count($dept['recruiters'] ?? []),

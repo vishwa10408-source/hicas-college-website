@@ -1,7 +1,8 @@
 {{--
     HiLARICAS - the college's intercollegiate cultural fest.
     Every fact comes from config/hilaricas.php (taken from the official website
-    https://www.hilaricas.com/ and the official brochure). Nothing is typed here.
+    https://www.hilaricas.com/ and the official brochure). Nothing is typed here: the page
+    wording is in config('pages.hilaricas'), edited in the admin panel (Page text & banners).
 
     Behaviour (public/js/hilaricas.js, loaded only on this page):
       - the hero plays a short silent cut of the official video (not on phones,
@@ -53,8 +54,22 @@
 @endphp
 
 @php
-    // banner and search-engine text: config('pages.hilaricas'), edited in the admin panel
-    $page = \App\Support\PageContent::for('hilaricas');
+    // all wording: config('pages.hilaricas'), edited in the admin panel (Page text & banners);
+    // the facts below come from the HiLARICAS modules and fill the {placeholders}
+    $tokens = [
+        'event_count' => $events->count(),
+        'prize_total' => $inr($prizeTotal),
+        'legacy_years' => $h['legacy_years'],
+        'fest_type' => $h['type'],
+        'fest_date' => $date->format('j F Y'),
+        'start_time' => $h['start_time'],
+        'registration_time' => $h['registration_time'],
+        'registration_fee' => $h['registration']['fee'],
+        'hilaricas_website' => $h['links']['website'],
+    ];
+    $page = \App\Support\PageContent::for('hilaricas', $tokens);
+    // links to this page's own sections stay plain #anchors (the event dialog copies this note)
+    $eventNote = new \Illuminate\Support\HtmlString(str_replace('href="'.e(route('hilaricas')).'#', 'href="#', $page->t('events.note')->toHtml()));
 @endphp
 
 @section('title', $page->plain('meta.title'))
@@ -93,13 +108,13 @@
     <div class="container hx-hero__inner">
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <ol>
-          <li><a href="{{ route('home') }}">Home</a></li>
-          <li><a href="{{ route('events') }}">Events</a></li>
+          <li><a href="{{ route('home') }}">{{ $page->t('breadcrumb.home') }}</a></li>
+          <li><a href="{{ route('events') }}">{{ $page->t('breadcrumb.events') }}</a></li>
           <li aria-current="page">{{ $h['name'] }}</li>
         </ol>
       </nav>
 
-      <p class="hx-kicker">{{ $h['type'] }} &middot; Hindusthan College of Arts &amp; Science</p>
+      <p class="hx-kicker">{{ $page->t('hero_text.kicker') }}</p>
       <h1 class="hx-title" id="hx-title">
         <img class="hx-title__logo" src="{{ asset($h['logo']['red_white']) }}" alt="{{ $h['name'] }}" width="{{ $h['logo']['width'] }}" height="{{ $h['logo']['height'] }}" fetchpriority="high">
         <span class="hx-title__year">{{ $h['edition'] }}</span>
@@ -108,37 +123,33 @@
 
       <ul class="hx-hero__facts">
         <li><x-icon name="calendar" size="17" /> <time datetime="{{ $date->toDateString() }}">{{ $date->format('l, j F Y') }}</time></li>
-        <li><x-icon name="clock" size="17" /> Events from {{ $h['start_time'] }}</li>
+        <li><x-icon name="clock" size="17" /> {{ $page->t('hero_text.time_fact') }}</li>
         <li><x-icon name="map-pin" size="17" /> {{ $h['venue'] }}</li>
       </ul>
 
       <div class="hx-hero__actions">
-        <a class="btn btn--primary" href="#events">Explore the {{ $events->count() }} events <x-icon name="arrow-right" size="18" /></a>
-        <a class="btn btn--ghost-light" href="#video">Watch the official video</a>
+        <a class="btn btn--primary" href="#events">{{ $page->t('hero_text.events_button') }} <x-icon name="arrow-right" size="18" /></a>
+        <a class="btn btn--ghost-light" href="#video">{{ $page->t('hero_text.video_button') }}</a>
       </div>
 
       <p @class(['hx-status', 'is-past' => $isPast])>
         @if ($isPast)
-          <span class="hx-status__dot"></span> HiLARICAS {{ $h['edition'] }} was held on {{ $date->format('j F Y') }}. Registration for this edition has closed.
+          <span class="hx-status__dot"></span> {{ $page->t('hero_text.past_status') }}
         @else
-          <span class="hx-status__dot"></span> Upcoming &middot; {{ $h['registration']['fee'] }} registration
+          <span class="hx-status__dot"></span> {{ $page->t('hero_text.upcoming_status') }}
         @endif
       </p>
     </div>
 
-    <a class="hx-scroll" href="#about"><span class="hx-scroll__mouse" aria-hidden="true"></span><span class="sr-only">Scroll to </span>About the fest</a>
+    <a class="hx-scroll" href="#about"><span class="hx-scroll__mouse" aria-hidden="true"></span><span class="sr-only">Scroll to </span>{{ $page->t('hero_text.scroll_text') }}</a>
   </section>
 
   <nav class="subnav" aria-label="Sections of this page">
     <div class="container">
       <ul>
-        <li><a href="#about">About</a></li>
-        <li><a href="#highlights">Highlights</a></li>
-        <li><a href="#events">Events</a></li>
-        <li><a href="#rules">Rules &amp; registration</a></li>
-        <li><a href="#video">Video</a></li>
-        <li><a href="#teams">Organising teams</a></li>
-        <li><a href="#contact">Contact</a></li>
+        @foreach (['about', 'highlights', 'events', 'rules', 'video', 'teams', 'contact'] as $id)
+          <li><a href="#{{ $id }}">{{ $page->t('subnav.'.$id) }}</a></li>
+        @endforeach
       </ul>
     </div>
   </nav>
@@ -157,20 +168,20 @@
         <p class="hx-showcase__logo"><img src="{{ asset($h['logo']['red_black']) }}" alt="HiLARICAS" width="{{ $h['logo']['width'] }}" height="{{ $h['logo']['height'] }}" loading="lazy" decoding="async"></p>
         @foreach ($h['intro'] as $paragraph)
           {{-- the text is escaped first; only our own two placeholders become HTML --}}
-          <p>{!! str_replace([':college', ':logo'], ['<strong>Hindusthan College of Arts &amp; Science</strong>', $logoSmall], e($paragraph)) !!}</p>
+          <p>{!! str_replace([':college', ':logo'], ['<strong>'.e($page->plainText('{college}')).'</strong>', $logoSmall], e($paragraph)) !!}</p>
         @endforeach
       </div>
     </div>
 
     <div class="container split split--top">
       <div class="prose">
-        <p class="section-label">About the fest</p>
-        <h2 id="about-title">A spectacular cultural extravaganza</h2>
+        <p class="section-label">{{ $page->t('about.label') }}</p>
+        <h2 id="about-title">{{ $page->t('about.title') }}</h2>
         <p class="lede">{{ $h['welcome'] }}</p>
         @foreach ($h['about'] as $paragraph)
           <p>{{ $paragraph }}</p>
         @endforeach
-        <p>The official website describes HiLARICAS as the flagship cultural festival of the college, celebrating {{ $h['legacy_years'] }} years of legacy, with:</p>
+        <p>{{ $page->t('about.includes_intro') }}</p>
         <ul class="chip-list" aria-label="What the fest includes">
           @foreach ($h['includes'] as $item)
             <li class="chip">{{ $item }}</li>
@@ -179,17 +190,17 @@
       </div>
 
       <div class="hx-about-side">
-        <aside class="hx-facts" aria-label="HiLARICAS {{ $h['edition'] }} at a glance">
-          <h3>HiLARICAS {{ $h['edition'] }} at a glance</h3>
+        <aside class="hx-facts" aria-label="{{ $page->plain('about.facts_title') }}">
+          <h3>{{ $page->t('about.facts_title') }}</h3>
           <dl>
-            <div><dt><x-icon name="calendar" size="18" /> Date</dt><dd>{{ $date->format('l, j F Y') }}</dd></div>
-            <div><dt><x-icon name="clock" size="18" /> Timing</dt><dd>Registration from {{ $h['registration_time'] }}, events from {{ $h['start_time'] }}</dd></div>
-            <div><dt><x-icon name="map-pin" size="18" /> Venue</dt><dd>{{ $h['venue'] }}</dd></div>
-            <div><dt><x-icon name="file-text" size="18" /> Registration</dt><dd>{{ $h['registration']['fee'] }}</dd></div>
+            <div><dt><x-icon name="calendar" size="18" /> {{ $page->t('about.date_label') }}</dt><dd>{{ $date->format('l, j F Y') }}</dd></div>
+            <div><dt><x-icon name="clock" size="18" /> {{ $page->t('about.timing_label') }}</dt><dd>{{ $page->t('about.timing_value') }}</dd></div>
+            <div><dt><x-icon name="map-pin" size="18" /> {{ $page->t('about.venue_label') }}</dt><dd>{{ $h['venue'] }}</dd></div>
+            <div><dt><x-icon name="file-text" size="18" /> {{ $page->t('about.registration_label') }}</dt><dd>{{ $h['registration']['fee'] }}</dd></div>
           </dl>
         </aside>
         <div class="hx-people" role="group" aria-labelledby="hx-organisers-title">
-          <p class="section-label" id="hx-organisers-title">Organisers</p>
+          <p class="section-label" id="hx-organisers-title">{{ $page->t('about.organisers_label') }}</p>
           @foreach ($h['organisers'] as $person)
             @php
               [$position, $place] = array_pad(explode(', ', $person['title'], 2), 2, null);
@@ -218,15 +229,15 @@
   <section class="hx-band" id="highlights" aria-labelledby="hx-highlights-title">
     <div class="container">
       <div class="section-head section-head--center">
-        <p class="section-label">Festival highlights</p>
-        <h2 id="hx-highlights-title">One day, {{ $events->count() }} events, one stage for talent</h2>
+        <p class="section-label">{{ $page->t('highlights.label') }}</p>
+        <h2 id="hx-highlights-title">{{ $page->t('highlights.title') }}</h2>
       </div>
 
       <ul class="hx-stats">
-        <li data-counter><strong>{{ $events->count() }}</strong><span>Events, from group dance to web designing</span></li>
-        <li data-counter><strong>₹{{ $inr($prizeTotal) }}</strong><span>In cash prizes across all events</span></li>
-        <li data-counter><strong>{{ $h['audience'] }}</strong><span>Audience, as shown in the official video</span></li>
-        <li data-counter><strong>{{ $h['legacy_years'] }}</strong><span>Years of legacy, says the official website</span></li>
+        <li data-counter><strong>{{ $events->count() }}</strong><span>{{ $page->t('highlights.events_stat') }}</span></li>
+        <li data-counter><strong>₹{{ $inr($prizeTotal) }}</strong><span>{{ $page->t('highlights.prizes_stat') }}</span></li>
+        <li data-counter><strong>{{ $h['audience'] }}</strong><span>{{ $page->t('highlights.audience_stat') }}</span></li>
+        <li data-counter><strong>{{ $h['legacy_years'] }}</strong><span>{{ $page->t('highlights.legacy_stat') }}</span></li>
       </ul>
 
       <ul class="hx-cats">
@@ -235,7 +246,7 @@
           <li>
             <a class="hx-cat" href="#events" data-hx-filter="{{ $key }}">
               <span class="hx-cat__icon"><x-icon :name="$categoryIcons[$key] ?? 'star'" size="26" /></span>
-              <span class="hx-cat__count">{{ $counts->get($key, 0) }} {{ \Illuminate\Support\Str::plural('event', $counts->get($key, 0)) }}</span>
+              <span class="hx-cat__count">{{ $counts->get($key, 0) }} {{ $page->t($counts->get($key, 0) === 1 ? 'highlights.event_singular' : 'highlights.event_plural') }}</span>
               <strong>{{ $label }}</strong>
               <span class="hx-cat__list">{{ $inCategory->map(fn ($e) => $e['english'] ?? $e['name'])->join(', ') }}</span>
             </a>
@@ -250,16 +261,16 @@
     <div class="container">
       <div class="section-head section-head__row">
         <div>
-          <p class="section-label">Events &amp; rules</p>
-          <h2 id="events-title">All {{ $events->count() }} events of HiLARICAS {{ $h['edition'] }}</h2>
-          <p class="lede">Event codes, timings, team sizes, rules and prizes as published in the official brochure. Select an event for its full details.</p>
+          <p class="section-label">{{ $page->t('events.label') }}</p>
+          <h2 id="events-title">{{ $page->t('events.title') }}</h2>
+          <p class="lede">{{ $page->t('events.lede') }}</p>
         </div>
       </div>
 
       {{-- shown only when JavaScript runs (site.js part 8); without it every event is listed --}}
       <div class="hx-filters" data-filter-bar="hx" hidden>
         <div class="hx-filters__bar" role="group" aria-label="Filter events by category">
-          <button type="button" data-filter="all" aria-pressed="true">All Events <span>{{ $events->count() }}</span></button>
+          <button type="button" data-filter="all" aria-pressed="true">{{ $page->t('events.all_filter') }} <span>{{ $events->count() }}</span></button>
           @foreach ($h['categories'] as $key => $label)
             <button type="button" data-filter="{{ $key }}" aria-pressed="false">{{ $label }} <span>{{ $counts->get($key, 0) }}</span></button>
           @endforeach
@@ -280,7 +291,7 @@
           <li class="hx-card" id="event-{{ $event['slug'] }}" data-filter-item data-category="{{ $event['category'] }}">
             <article>
               <div @class(['hx-card__media', 'hx-card__media--contain' => ($event['fit'] ?? 'cover') === 'contain'])>
-                <img src="{{ asset($img['src']) }}" alt="{{ $event['english'] ?? $title }}, HiLARICAS {{ $h['edition'] }} event artwork" width="{{ $img['w'] }}" height="{{ $img['h'] }}" loading="lazy" decoding="async" data-fallback="{{ asset($fallback) }}">
+                <img src="{{ asset($img['src']) }}" alt="{{ $event['english'] ?? $title }}{{ $page->plain('events.image_alt_suffix') }}" width="{{ $img['w'] }}" height="{{ $img['h'] }}" loading="lazy" decoding="async" data-fallback="{{ asset($fallback) }}">
                 <span class="hx-card__code">{{ $event['code'] }}</span>
               </div>
               <div class="hx-card__body">
@@ -297,18 +308,18 @@
                 </ul>
 
                 <details class="hx-more">
-                  <summary>View details <x-icon name="arrow-right" size="16" /></summary>
+                  <summary>{{ $page->t('events.details_button') }} <x-icon name="arrow-right" size="16" /></summary>
                   <div class="hx-detail">
                     <dl class="hx-detail__facts">
-                      <div><dt>Event code</dt><dd>{{ $event['code'] }}</dd></div>
-                      <div><dt>Category</dt><dd>{{ $catLabel }}@if ($stage) ({{ $stage }})@endif</dd></div>
-                      <div><dt>Time</dt><dd>{{ $event['time'] }}</dd></div>
-                      @if ($event['team'])<div><dt>Team size</dt><dd>{{ $event['team'] }}</dd></div>@endif
-                      @if ($event['duration'])<div><dt>Time allotted</dt><dd>{{ $event['duration'] }}</dd></div>@endif
-                      @if ($event['topic'])<div><dt>Topic / theme</dt><dd @isset($event['lang']) lang="{{ $event['lang'] }}" @endisset>{{ $event['topic'] }}</dd></div>@endif
+                      <div><dt>{{ $page->t('events.code_label') }}</dt><dd>{{ $event['code'] }}</dd></div>
+                      <div><dt>{{ $page->t('events.category_label') }}</dt><dd>{{ $catLabel }}@if ($stage) ({{ $stage }})@endif</dd></div>
+                      <div><dt>{{ $page->t('events.time_label') }}</dt><dd>{{ $event['time'] }}</dd></div>
+                      @if ($event['team'])<div><dt>{{ $page->t('events.team_label') }}</dt><dd>{{ $event['team'] }}</dd></div>@endif
+                      @if ($event['duration'])<div><dt>{{ $page->t('events.duration_label') }}</dt><dd>{{ $event['duration'] }}</dd></div>@endif
+                      @if ($event['topic'])<div><dt>{{ $page->t('events.topic_label') }}</dt><dd @isset($event['lang']) lang="{{ $event['lang'] }}" @endisset>{{ $event['topic'] }}</dd></div>@endif
                     </dl>
                     @if ($event['rules'])
-                      <h4>Rules</h4>
+                      <h4>{{ $page->t('events.rules_title') }}</h4>
                       <ul class="hx-detail__rules">
                         @foreach ($event['rules'] as $rule)
                           <li>{{ $rule }}</li>
@@ -316,14 +327,14 @@
                       </ul>
                     @endif
                     @if (! empty($event['prizes']))
-                      <h4>Cash prizes</h4>
+                      <h4>{{ $page->t('events.prizes_title') }}</h4>
                       <ol class="hx-detail__prizes">
                         @foreach ($event['prizes'] as $amount)
                           <li><strong>₹{{ $inr($amount) }}</strong></li>
                         @endforeach
                       </ol>
                     @endif
-                    <p class="hx-detail__note">The <a href="#rules">general rules</a> apply to every event. Source: official HiLARICAS {{ $h['edition'] }} brochure.</p>
+                    <p class="hx-detail__note">{{ $eventNote }}</p>
                   </div>
                 </details>
               </div>
@@ -338,8 +349,8 @@
   <section class="section" id="rules" aria-labelledby="rules-title">
     <div class="container split split--top">
       <div>
-        <p class="section-label">Rules &amp; regulations</p>
-        <h2 id="rules-title">General rules for every participant</h2>
+        <p class="section-label">{{ $page->t('rules.label') }}</p>
+        <h2 id="rules-title">{{ $page->t('rules.title') }}</h2>
         <ol class="hx-rules">
           @foreach ($h['general_rules'] as $rule)
             <li>{{ $rule }}</li>
@@ -349,19 +360,19 @@
 
       <aside class="hx-register" aria-labelledby="register-title">
         <span class="card__icon"><x-icon name="file-text" size="24" /></span>
-        <h3 id="register-title">Registration</h3>
-        <p class="hx-register__fee"><strong>{{ $h['registration']['fee'] }}</strong> registration for every event</p>
+        <h3 id="register-title">{{ $page->t('rules.register_title') }}</h3>
+        <p class="hx-register__fee">{{ $page->t('rules.fee_text') }}</p>
         <ul class="check-list check-list--flush">
           @foreach ($h['registration']['notes'] as $note)
             <li><span class="check-list__icon"><x-icon name="check" size="16" /></span><div>{{ $note }}</div></li>
           @endforeach
         </ul>
         @if ($isPast)
-          <p class="hx-register__closed"><x-icon name="clock" size="16" /> Registration for HiLARICAS {{ $h['edition'] }} has closed. Details of the next edition will appear on the official website.</p>
+          <p class="hx-register__closed"><x-icon name="clock" size="16" /> {{ $page->t('rules.closed_text') }}</p>
         @endif
         <div class="hx-register__actions">
-          <a class="btn btn--primary" href="{{ $h['links']['brochure'] }}" target="_blank" rel="noopener"><x-icon name="download" size="18" /> {{ $h['edition'] }} brochure (PDF)</a>
-          <a class="btn btn--ghost" href="{{ $h['links']['website'] }}" target="_blank" rel="noopener">Official website <x-icon name="arrow-up-right" size="16" /></a>
+          <a class="btn btn--primary" href="{{ $h['links']['brochure'] }}" target="_blank" rel="noopener"><x-icon name="download" size="18" /> {{ $page->t('rules.brochure_button') }}</a>
+          <a class="btn btn--ghost" href="{{ $h['links']['website'] }}" target="_blank" rel="noopener">{{ $page->t('rules.website_button') }} <x-icon name="arrow-up-right" size="16" /></a>
         </div>
       </aside>
     </div>
@@ -371,15 +382,15 @@
   <section class="hx-video-section" id="video" aria-labelledby="video-title">
     <div class="container">
       <div class="section-head section-head--center">
-        <p class="section-label">Official video</p>
-        <h2 id="video-title">Feel the energy of HiLARICAS</h2>
-        <p class="lede">The official promo video of the fest, from the HiLARICAS website.</p>
+        <p class="section-label">{{ $page->t('video.label') }}</p>
+        <h2 id="video-title">{{ $page->t('video.title') }}</h2>
+        <p class="lede">{{ $page->t('video.lede') }}</p>
       </div>
       <figure class="hx-video">
         <video controls preload="none" playsinline width="960" height="540"
                poster="{{ asset($h['media']['video_poster'].'-lg.webp') }}">
           <source src="{{ asset($h['media']['video']) }}" type="video/mp4">
-          <a href="{{ asset($h['media']['video']) }}">Download the HiLARICAS video (MP4)</a>
+          <a href="{{ asset($h['media']['video']) }}">{{ $page->t('video.download_text') }}</a>
         </video>
       </figure>
     </div>
@@ -389,24 +400,27 @@
   <section class="section" id="teams" aria-labelledby="teams-title">
     <div class="container">
       <div class="section-head">
-        <p class="section-label">Past editions</p>
-        <h2 id="teams-title">The student teams behind HiLARICAS</h2>
-        <p class="lede">Organising committees and student chairmen of each edition, as listed on the official website. Select a photo to enlarge it.</p>
+        <p class="section-label">{{ $page->t('teams.label') }}</p>
+        <h2 id="teams-title">{{ $page->t('teams.title') }}</h2>
+        <p class="lede">{{ $page->t('teams.lede') }}</p>
       </div>
       <ul class="hx-teams" data-gallery>
         @foreach ($h['teams'] as $team)
-          @php [$tw, $th] = getimagesize(public_path($team['photo'].'-sm.webp')); @endphp
+          @php
+            [$tw, $th] = getimagesize(public_path($team['photo'].'-sm.webp'));
+            $teamText = \App\Support\PageContent::for('hilaricas', ['year' => $team['year']] + $tokens);
+          @endphp
           <li class="hx-team">
-            <button type="button" class="hx-team__photo" data-full="{{ asset($team['photo'].'-lg.webp') }}" data-caption="HiLARICAS {{ $team['year'] }} organising team">
-              <img src="{{ asset($team['photo'].'-sm.webp') }}" alt="HiLARICAS {{ $team['year'] }} student organising team" width="{{ $tw }}" height="{{ $th }}" loading="lazy" decoding="async">
+            <button type="button" class="hx-team__photo" data-full="{{ asset($team['photo'].'-lg.webp') }}" data-caption="{{ $teamText->plain('teams.photo_caption') }}">
+              <img src="{{ asset($team['photo'].'-sm.webp') }}" alt="{{ $teamText->plain('teams.photo_alt') }}" width="{{ $tw }}" height="{{ $th }}" loading="lazy" decoding="async">
               <span class="hx-team__year">{{ $team['year'] }}</span>
             </button>
             <div class="hx-team__body">
-              <h3>HiLARICAS {{ $team['year'] }}</h3>
+              <h3>{{ $teamText->t('teams.card_title') }}</h3>
               @if ($team['chairmen'])
-                <p><span>Student {{ \Illuminate\Support\Str::plural('chairman', count($team['chairmen'])) }}:</span> {{ implode(' · ', $team['chairmen']) }}</p>
+                <p><span>{{ $page->t(count($team['chairmen']) === 1 ? 'teams.chairman_one' : 'teams.chairman_many') }}</span> {{ implode(' · ', $team['chairmen']) }}</p>
               @else
-                <p><span>Organising committee</span></p>
+                <p><span>{{ $page->t('teams.committee') }}</span></p>
               @endif
             </div>
           </li>
@@ -419,16 +433,16 @@
   <section class="section section--grey" id="contact" aria-labelledby="hx-contact-title">
     <div class="container">
       <div class="section-head section-head--center">
-        <p class="section-label">Contact</p>
-        <h2 id="hx-contact-title">Get in touch with Team HiLARICAS</h2>
+        <p class="section-label">{{ $page->t('contact.label') }}</p>
+        <h2 id="hx-contact-title">{{ $page->t('contact.title') }}</h2>
       </div>
       <ul class="hx-links">
-        <li><a class="contact-card" href="mailto:{{ $h['email'] }}"><span class="contact-card__icon hx-app hx-app--gmail"><svg width="26" height="20" viewBox="52 42 88 66" aria-hidden="true" focusable="false"><path fill="#4285f4" d="M58 108h14V74L52 59v43c0 3.32 2.69 6 6 6"/><path fill="#34a853" d="M120 108h14c3.32 0 6-2.69 6-6V59l-20 15"/><path fill="#fbbc04" d="M120 48v26l20-15v-8c0-7.42-8.47-11.65-14.4-7.2"/><path fill="#ea4335" d="M72 74V48l24 18 24-18v26L96 92"/><path fill="#c5221f" d="M52 51v8l20 15V48l-5.6-4.2c-5.94-4.45-14.4-.22-14.4 7.2"/></svg></span><div><strong>Email</strong>{{ $h['email'] }}</div></a></li>
-        <li><a class="contact-card" href="{{ $h['links']['website'] }}" target="_blank" rel="noopener"><span class="contact-card__icon"><x-icon name="globe" size="22" /></span><div><strong>Website</strong>hilaricas.com</div></a></li>
-        <li><a class="contact-card" href="{{ $h['links']['instagram'] }}" target="_blank" rel="noopener"><span class="contact-card__icon hx-app hx-app--instagram"><x-icon name="instagram" size="24" /></span><div><strong>Instagram</strong>@hilaricasofficial</div></a></li>
-        <li><a class="contact-card" href="{{ $h['links']['telegram'] }}" target="_blank" rel="noopener"><span class="contact-card__icon hx-app hx-app--telegram"><svg width="48" height="48" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="12" fill="#26a5e4"/><path fill="#fff" d="M16.906 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></span><div><strong>Telegram</strong>t.me/hilaricas</div></a></li>
+        <li><a class="contact-card" href="mailto:{{ $h['email'] }}"><span class="contact-card__icon hx-app hx-app--gmail"><svg width="26" height="20" viewBox="52 42 88 66" aria-hidden="true" focusable="false"><path fill="#4285f4" d="M58 108h14V74L52 59v43c0 3.32 2.69 6 6 6"/><path fill="#34a853" d="M120 108h14c3.32 0 6-2.69 6-6V59l-20 15"/><path fill="#fbbc04" d="M120 48v26l20-15v-8c0-7.42-8.47-11.65-14.4-7.2"/><path fill="#ea4335" d="M72 74V48l24 18 24-18v26L96 92"/><path fill="#c5221f" d="M52 51v8l20 15V48l-5.6-4.2c-5.94-4.45-14.4-.22-14.4 7.2"/></svg></span><div><strong>{{ $page->t('contact.email_label') }}</strong>{{ $h['email'] }}</div></a></li>
+        <li><a class="contact-card" href="{{ $h['links']['website'] }}" target="_blank" rel="noopener"><span class="contact-card__icon"><x-icon name="globe" size="22" /></span><div><strong>{{ $page->t('contact.website_label') }}</strong>{{ $page->t('contact.website_text') }}</div></a></li>
+        <li><a class="contact-card" href="{{ $h['links']['instagram'] }}" target="_blank" rel="noopener"><span class="contact-card__icon hx-app hx-app--instagram"><x-icon name="instagram" size="24" /></span><div><strong>{{ $page->t('contact.instagram_label') }}</strong>{{ $page->t('contact.instagram_text') }}</div></a></li>
+        <li><a class="contact-card" href="{{ $h['links']['telegram'] }}" target="_blank" rel="noopener"><span class="contact-card__icon hx-app hx-app--telegram"><svg width="48" height="48" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="12" fill="#26a5e4"/><path fill="#fff" d="M16.906 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></span><div><strong>{{ $page->t('contact.telegram_label') }}</strong>{{ $page->t('contact.telegram_text') }}</div></a></li>
       </ul>
-      <p class="hx-source">Source: the official <a href="{{ $h['links']['website'] }}" target="_blank" rel="noopener">HiLARICAS website</a> and the {{ $h['edition'] }} brochure.</p>
+      <p class="hx-source">{{ $page->t('contact.source') }}</p>
     </div>
   </section>
 
@@ -448,10 +462,10 @@
   {{-- HiLARICAS photo gallery: floating button + popup (HiLARICAS photos only, config/gallery.php 'hilaricas') --}}
   @include('partials.photo-popup', [
       'id' => 'hx-gallery',
-      'event' => 'HiLARICAS',
+      'event' => $h['name'],
       'photos' => config('gallery.hilaricas', []),
       'logo' => ['src' => $h['logo']['red_black'], 'w' => $h['logo']['width'], 'h' => $h['logo']['height']],
-      'source' => ['label' => 'hilaricas.com', 'url' => $h['links']['website']],
+      'source' => ['label' => $page->plain('contact.gallery_source_label'), 'url' => $h['links']['website']],
   ])
   @include('partials.photo-viewer')
 

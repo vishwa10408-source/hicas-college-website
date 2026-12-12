@@ -51,7 +51,9 @@ trait BuildsAdminForms
                 continue;
             }
             if ($el->nodeName === 'textarea') {
-                $pairs[] = [$name, $el->textContent];
+                // browsers drop one leading newline and send line breaks as \r\n
+                $text = preg_replace('/^\r?\n/', '', $el->textContent);
+                $pairs[] = [$name, str_replace("\n", "\r\n", str_replace("\r\n", "\n", $text))];
             } elseif ($el->nodeName === 'select') {
                 $options = $xpath->query('.//option', $el);
                 $selected = $xpath->query('.//option[@selected]', $el)->item(0) ?? $options->item(0);
@@ -61,7 +63,9 @@ trait BuildsAdminForms
                 if ($type === 'file' || $type === 'submit' || $type === 'button' || (in_array($type, ['checkbox', 'radio'], true) && ! $el->hasAttribute('checked'))) {
                     continue;
                 }
-                $pairs[] = [$name, $el->getAttribute('value')];
+                // browsers remove line breaks from one-line boxes
+                $value = $el->getAttribute('value');
+                $pairs[] = [$name, in_array($type, ['text', 'email', 'url', 'search', 'tel', 'password'], true) ? str_replace(["\r", "\n"], '', $value) : $value];
             }
         }
 

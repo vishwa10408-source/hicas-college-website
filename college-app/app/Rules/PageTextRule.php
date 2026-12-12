@@ -36,7 +36,7 @@ class PageTextRule implements ValidationRule
 
         if ($this->link) {
             if (PageContent::href($content->plainText($value)) === null) {
-                $fail('The :attribute must be a page of this site (for example "events" or "news#downloads"), an address starting with https://, or a placeholder such as {admissions_url}.');
+                $fail('The :attribute must be a page of this site (for example "events" or "news#downloads"), an address starting with https://, an email link (mailto:...), a phone link (tel:...) or a placeholder such as {admissions_url}.');
             }
 
             return;
@@ -45,7 +45,7 @@ class PageTextRule implements ValidationRule
         preg_match_all('/\[([^\]]+)\]\(([^)\s]+)\)/', $value, $links, PREG_SET_ORDER);
         foreach ($links as [, $text, $target]) {
             if (PageContent::href($content->plainText($target)) === null) {
-                $fail("The link \"{$text}\" in :attribute does not point to a page of this site or an https:// address.");
+                $fail("The link \"{$text}\" in :attribute does not point to a page of this site, an https:// address, mailto: or tel:.");
 
                 return;
             }

@@ -154,9 +154,13 @@
       track.scrollTo({ left, behavior: motionOK() ? "smooth" : "auto" });
     };
 
+    // wording comes from the page (data-text-*, edited in the admin panel); the fallback is the original text
     const setStatus = (key, total) => {
-      const label = key === "all" ? "" : ` in ${buttons[keys.indexOf(key)].firstChild.textContent.trim()}`;
-      status.textContent = key === "all" ? `Showing all ${total} photos` : `Showing ${total} photo${total === 1 ? "" : "s"}${label}`;
+      const category = key === "all" ? "" : buttons[keys.indexOf(key)].firstChild.textContent.trim();
+      const pattern = key === "all"
+        ? status.dataset.textAll || "Showing all {count} photos"
+        : (total === 1 ? status.dataset.textOne || "Showing {count} photo in {category}" : status.dataset.textMany || "Showing {count} photos in {category}");
+      status.textContent = pattern.replaceAll("{count}", total).replaceAll("{category}", category);
     };
 
     applyFilter = (key, animate = true) => {
