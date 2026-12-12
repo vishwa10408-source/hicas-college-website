@@ -4,8 +4,8 @@
 | College management, shown at the top of the About page.
 | Source: the college's official "About the Trust" page (see 'source' below).
 | Names are spelled exactly as on that page, in the same order.
-| 'role' is filled ONLY when the official page states it; null = the page gives no title,
-| so none is shown (do not invent one). 'text' summarises what the official page says.
+| 'role' is filled ONLY when the official page states it (in the text or in the photo caption);
+| null = the page gives no title, so none is shown (do not invent one). 'text' summarises what the official page says.
 | Photos: web-sized copies of public/assets/hindusthan_images/*.png (originals kept).
 */
 
@@ -23,8 +23,8 @@ return [
         ],
         [
             'name' => 'Smt. T.R.K Sarasuwathi',
-            'role' => null,
-            'text' => 'Promotes welfare schemes, scholarships and eco-friendly initiatives across the institutions.',
+            'role' => 'Managing Trustee',
+            'text' => 'Hailing from an agricultural family, she grew into a dynamic woman under the guidance and encouragement of her grandmother, and stood by her husband, Shri. T.S.R. Khannaiyann, as a pillar of support and strength in serving a greater purpose. Giving back to society has been her constant practice: she has initiated many eco-friendly projects, introduced welfare schemes for employees and created programmes that help rural and underprivileged communities raise their educational standards. She was instrumental in providing scholarships to needy students from economically weaker sections, and has extended her services to adopting primary schools and health care centres to improve their quality of service. Overcoming many hardships, she has left a lasting mark on the many institutions now under her guidance.',
             'photo' => 'assets/images/management/sarasuwathi.webp',
         ],
         [
@@ -35,8 +35,8 @@ return [
         ],
         [
             'name' => 'Er. K. Sakthivel',
-            'role' => null,
-            'text' => 'A young administrator and engineer working for the growth of youth education.',
+            'role' => 'Trustee',
+            'text' => 'An engineering graduate and the son of Shri. T.S.R. Khannaiyann, he has emerged as an outstanding young administrator and one of the dynamic forces behind the expansion of the institutions. By involving himself in the administration of the group\'s educational institutions, he has created a revolution in youth education. An enthusiastic and energetic engineer, he has played a major role in their development and contributed to their success by motivating young people to take part in every aspect of their functioning, ensuring phenomenal growth.',
             'photo' => 'assets/images/management/sakthivel.webp',
         ],
     ],
