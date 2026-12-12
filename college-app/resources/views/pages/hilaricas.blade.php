@@ -13,9 +13,6 @@
 --}}
 @extends('layouts.public')
 
-@section('title', 'HiLARICAS '.config('hilaricas.edition').' Cultural Fest')
-@section('description', 'HiLARICAS, the intercollegiate cultural fest of Hindusthan College of Arts & Science, Coimbatore: all events, rules, team sizes, timings, prizes and past organising teams.')
-
 @push('head')
   <link rel="preload" as="image" href="{{ asset(config('hilaricas.media.hero_poster').'-lg.webp') }}" media="(min-width: 700px)">
   <link rel="preload" as="image" href="{{ asset(config('hilaricas.logo.red_black')) }}">
@@ -54,6 +51,14 @@
 
     $categoryIcons = ['on-stage' => 'music', 'creative' => 'sparkles', 'technical' => 'monitor', 'competitions' => 'trophy'];
 @endphp
+
+@php
+    // banner and search-engine text: config('pages.hilaricas'), edited in the admin panel
+    $page = \App\Support\PageContent::for('hilaricas');
+@endphp
+
+@section('title', $page->plain('meta.title'))
+@section('description', $page->plain('meta.description'))
 
 @section('content')
 <div class="hx-page">

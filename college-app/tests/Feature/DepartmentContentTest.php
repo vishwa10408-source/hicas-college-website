@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Support\SiteLink;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SeedsSiteContent;
 use Tests\TestCase;
 
 /**
@@ -14,8 +15,7 @@ class DepartmentContentTest extends TestCase
 {
     // pages are built from the database, filled with the real content (DatabaseSeeder -> ContentSeeder)
     use RefreshDatabase;
-
-    protected $seed = true;
+    use SeedsSiteContent;
 
     // ---- Every configured photo exists --------------------------------------------
 
@@ -147,11 +147,11 @@ class DepartmentContentTest extends TestCase
 
     public function test_gallery_shows_a_new_album_once_photos_are_added(): void
     {
-        config(['gallery.photos' => array_merge(config('gallery.photos'), [[
+        $this->setContent('gallery.photos', array_merge(config('gallery.photos'), [[
             'category' => 'workshops', 'date' => '2026-08-20', 'event' => 'Cloud computing workshop',
             'caption' => 'Students during the hands-on session',
             'image' => ['sm' => 'assets/images/site/seminar-hall.jpg', 'lg' => 'assets/images/site/seminar-hall.jpg', 'w' => 1400, 'h' => 933],
-        ]])]);
+        ]]));
 
         $html = $this->get('/gallery')->assertOk()->getContent();
 
@@ -181,7 +181,7 @@ class DepartmentContentTest extends TestCase
 
     public function test_verified_placement_figures_appear_once_added(): void
     {
-        config()->set('department.placement_stats', [['value' => '85%', 'label' => 'Students placed, 2025 batch']]);
+        $this->setContent('department.placement_stats', [['value' => '85%', 'label' => 'Students placed, 2025 batch']]);
 
         foreach (['/achievements', '/careers'] as $url) {
             $this->get($url)->assertSee('stat-cards--spaced', false)->assertSee('85%')->assertSee('Students placed, 2025 batch');
@@ -196,7 +196,7 @@ class DepartmentContentTest extends TestCase
         $this->assertStringContainsString('<dd>'.count(config('achievements.items')).'</dd>', $html);
         $this->assertStringContainsString('<dd>'.count(config('department.recruiters')).'</dd>', $html);
 
-        config()->set('department.recruiters', array_slice(config('department.recruiters'), 0, 3));
+        $this->setContent('department.recruiters', array_slice(config('department.recruiters'), 0, 3));
         $this->assertStringContainsString('<dd>3</dd>', $this->get('/')->getContent());
     }
 
@@ -219,8 +219,8 @@ class DepartmentContentTest extends TestCase
 
     public function test_downloads_and_newsletters_appear_once_added(): void
     {
-        config()->set('news.downloads.0.url', 'https://example.org/syllabus.pdf');
-        config()->set('news.newsletters', [['title' => 'Newsletter - Odd semester 2026', 'date' => '2026-11-30', 'url' => 'https://example.org/news.pdf']]);
+        $this->setContent('news.downloads.0.url', 'https://example.org/syllabus.pdf');
+        $this->setContent('news.newsletters', [['title' => 'Newsletter - Odd semester 2026', 'date' => '2026-11-30', 'url' => 'https://example.org/news.pdf']]);
 
         $this->get('/news')
             ->assertSee('B.Sc. IT syllabus')

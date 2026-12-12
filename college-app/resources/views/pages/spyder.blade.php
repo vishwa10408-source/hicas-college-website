@@ -14,16 +14,12 @@
 --}}
 @extends('layouts.public')
 
-@section('title', config('spyder.name').' '.config('spyder.edition').' Technical Symposium')
-@section('description', 'SPYDER, the National Level Technical Symposium of the Department of IT, Hindusthan College of Arts & Science: events, rules, paper tracks, schedule, prizes, organisers and past editions.')
-
 @push('head')
   <link rel="preload" as="image" href="{{ asset('assets/images/spyder/brand/spyder-emblem-mark-white.webp') }}">
   <link rel="preload" as="image" href="{{ asset('assets/images/spyder/brand/spyder-wordmark-white.webp') }}">
   <script defer src="{{ asset('js/spyder.js') }}"></script>
   <script defer src="{{ asset('js/photo-viewer.js') }}"></script>{{-- gallery popup + full-screen viewer --}}
 @endpush
-
 
 @php
     use Illuminate\Support\Carbon;
@@ -40,6 +36,14 @@
     $organisers = collect($s['organisers'])->flatten(1);
     $brand = 'assets/images/spyder/brand/';
 @endphp
+
+@php
+    // banner and search-engine text: config('pages.spyder'), edited in the admin panel
+    $page = \App\Support\PageContent::for('spyder');
+@endphp
+
+@section('title', $page->plain('meta.title'))
+@section('description', $page->plain('meta.description'))
 
 @section('content')
 <div class="sp-page">

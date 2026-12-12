@@ -5,8 +5,6 @@
 --}}
 @extends('layouts.public')
 
-@section('title', 'Faculty')
-@section('description', 'Faculty of the Department of Information Technology, Hindusthan College of Arts & Science, Coimbatore.')
 
 @php
     $dept = config('department');
@@ -29,18 +27,16 @@
   <script defer src="{{ asset('js/faculty.js') }}"></script>{{-- opens the research profile panels --}}
 @endpush
 
+@php
+    // banner and search-engine text: config('pages.faculty'), edited in the admin panel
+    $page = \App\Support\PageContent::for('faculty', ['faculty_count' => $teamSize]);
+@endphp
+
+@section('title', $page->plain('meta.title'))
+@section('description', $page->plain('meta.description'))
+
 @section('content')
-  @include('partials.page-hero', [
-      'eyebrow' => 'Faculty',
-      'title' => 'The people who teach and mentor our students',
-      'lede' => 'Meet the faculty of the '.$dept['name'].': teachers, lab mentors, project guides and event coordinators.',
-      'image' => 'assets/images/spyder/spyder-2021-dais-lg.webp',
-      'chips' => [
-          ['icon' => 'users', 'text' => $teamSize ? $teamSize.' faculty members' : 'Teachers, mentors & guides'],
-          ['icon' => 'graduation-cap', 'text' => 'UG & PG teaching'],
-          ['icon' => 'sparkles', 'text' => 'SPYDER mentors'],
-      ],
-  ])
+  @include('partials.page-hero', $page->hero())
 
   {{-- Head of the Department -------------------------------------------------------}}
   <section class="section" aria-labelledby="hod-title">

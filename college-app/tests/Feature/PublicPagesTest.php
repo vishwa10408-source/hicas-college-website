@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SeedsSiteContent;
 use Tests\TestCase;
 
 /**
@@ -15,8 +16,7 @@ class PublicPagesTest extends TestCase
 {
     // pages are built from the database, filled with the real content (DatabaseSeeder -> ContentSeeder)
     use RefreshDatabase;
-
-    protected $seed = true;
+    use SeedsSiteContent;
 
     /** URL => [route name, expected <title>] */
     public static function pages(): array
@@ -237,9 +237,9 @@ class PublicPagesTest extends TestCase
 
     public function test_unconfirmed_facts_are_left_out(): void
     {
-        config()->set('department.programme_facts.intake', null);
-        config()->set('department.hod.qualification', null);
-        config()->set('department.faculty', []);
+        $this->setContent('department.programme_facts.intake', null);
+        $this->setContent('department.hod.qualification', null);
+        $this->setContent('department.faculty', []);
 
         $this->get('/programme')->assertDontSee('<dt>Intake</dt>', false)->assertSee('<dt>Duration</dt>', false);
         $this->get('/faculty')
@@ -278,13 +278,13 @@ class PublicPagesTest extends TestCase
 
     public function test_confirmed_facts_appear_automatically(): void
     {
-        config()->set('department.programme_facts.intake', '60 seats');
-        config()->set('department.hod.name', 'Dr. Example Name');
-        config()->set('department.hod.qualification', 'M.Sc., Ph.D.');
-        config()->set('department.faculty', [
+        $this->setContent('department.programme_facts.intake', '60 seats');
+        $this->setContent('department.hod.name', 'Dr. Example Name');
+        $this->setContent('department.hod.qualification', 'M.Sc., Ph.D.');
+        $this->setContent('department.faculty', [
             ['name' => 'Ms. Example Teacher', 'designation' => 'Assistant Professor', 'qualification' => 'M.Sc., M.Phil.', 'specialisation' => null, 'photo' => null],
         ]);
-        config()->set('department.contact.office_hours', 'Mon-Sat, 9:00 AM - 4:30 PM');
+        $this->setContent('department.contact.office_hours', 'Mon-Sat, 9:00 AM - 4:30 PM');
 
         $this->get('/programme')->assertSee('<dt>Intake</dt>', false)->assertSee('60 seats');
         $this->get('/about')->assertSee('Dr. Example Name');
@@ -300,7 +300,7 @@ class PublicPagesTest extends TestCase
 
     public function test_fact_values_are_html_escaped(): void
     {
-        config()->set('department.programme_facts.intake', '<script>alert(1)</script>');
+        $this->setContent('department.programme_facts.intake', '<script>alert(1)</script>');
 
         $this->get('/programme')
             ->assertDontSee('<script>alert(1)</script>', false)
@@ -309,7 +309,7 @@ class PublicPagesTest extends TestCase
 
     public function test_dated_event_is_shown_with_its_date(): void
     {
-        config()->set('department.events', [
+        $this->setContent('department.events', [
             ['title' => 'Cloud Computing Workshop', 'date' => '2027-01-20', 'type' => 'Workshop', 'summary' => 'Hands-on session.'],
         ]);
 
@@ -339,7 +339,7 @@ class PublicPagesTest extends TestCase
 
     public function test_featured_event_status_follows_its_date(): void
     {
-        config()->set('department.featured_events.0.date', '2026-02-14');
+        $this->setContent('department.featured_events.0.date', '2026-02-14');
         $this->travelTo('2026-12-09');
         $this->get('/events')->assertSee('Past event');
 

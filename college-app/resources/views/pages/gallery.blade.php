@@ -15,9 +15,6 @@
 --}}
 @extends('layouts.public')
 
-@section('title', 'Photo Gallery')
-@section('description', 'Photo gallery of the Department of IT, Hindusthan College of Arts & Science: HiLARICAS cultural fest, SPYDER symposium, technical events, celebrations, student activities and campus.')
-
 @push('head')
   <script defer src="{{ asset('js/gallery.js') }}"></script>
   <script defer src="{{ asset('js/photo-viewer.js') }}"></script>
@@ -33,6 +30,7 @@
     $groups = $gallery['categories'];
 
     $hilaricas = config('hilaricas');
+    $albumText = \App\Support\PageContent::for('gallery');   // album titles and intro lines
 
     // editorial rhythm: tall photos span two rows, very wide ones two columns,
     // and every few landscape photos become a large 2 x 2 feature
@@ -55,8 +53,8 @@
     $albums = [
         'hilaricas' => [
             'event' => 'HiLARICAS',
-            'title' => 'HiLARICAS Gallery',
-            'lede' => 'The intercollegiate cultural fest of Hindusthan College of Arts & Science: the official fest poster, scenes from the official promo video and the student teams who organised each edition.',
+            'title' => $albumText->plain('albums.hilaricas_title'),
+            'lede' => $albumText->plain('albums.hilaricas_lede'),
             'photos' => $gallery['hilaricas'] ?? [],
             'logo' => ['src' => $hilaricas['logo']['red_black'], 'w' => $hilaricas['logo']['width'], 'h' => $hilaricas['logo']['height']],
             'page' => route('hilaricas'),
@@ -64,8 +62,8 @@
         ],
         'spyder' => [
             'event' => 'SPYDER',
-            'title' => 'SPYDER Gallery',
-            'lede' => $spyder['tagline'].' conducted every year by the '.$spyder['organiser'].': inaugurations, competitions, prize ceremonies and the student teams behind them.',
+            'title' => $albumText->plain('albums.spyder_title'),
+            'lede' => $albumText->plain('albums.spyder_lede'),
             'photos' => $gallery['spyder'] ?? [],
             'logo' => ['src' => 'assets/images/spyder/brand/spyder-wordmark-black.webp', 'w' => 1200, 'h' => 179],
             'page' => route('spyder'),
@@ -149,11 +147,19 @@
     $albumPreview = 9; // photos shown before "Show all"; the viewer still moves through the whole album
 @endphp
 
+@php
+    // banner and search-engine text: config('pages.gallery'), edited in the admin panel
+    $page = \App\Support\PageContent::for('gallery', ['photo_count' => $totalPhotos]);
+@endphp
+
+@section('title', $page->plain('meta.title'))
+@section('description', $page->plain('meta.description'))
+
 @section('content')
   {{-- ===== Cinematic hero ===== --}}
   <section class="gx-hero" aria-labelledby="gx-hero-title">
     <div class="gx-hero__ambient" aria-hidden="true">
-      <img src="{{ asset('assets/images/spyder/spyder-2025-group-sm.webp') }}" alt="" data-parallax="0.12">
+      <img src="{{ asset($page->get('hero.image')) }}" alt="" data-parallax="0.12">
     </div>
     <div class="gx-hero__orb gx-hero__orb--a" aria-hidden="true"></div>
     <div class="gx-hero__orb gx-hero__orb--b" aria-hidden="true"></div>
@@ -163,21 +169,21 @@
         <nav class="breadcrumb gx-in" aria-label="Breadcrumb">
           <ol>
             <li><a href="{{ route('home') }}">Home</a></li>
-            <li aria-current="page">Gallery</li>
+            <li aria-current="page">{{ $page->plain('hero.eyebrow') }}</li>
           </ol>
         </nav>
-        <p class="gx-kicker gx-in" style="--d: 1">Department of Information Technology</p>
-        <h1 id="gx-hero-title" class="gx-in" style="--d: 2">Moments that <em>define</em> the department</h1>
-        <p class="gx-hero__lede gx-in" style="--d: 3">The HiLARICAS fest, SPYDER symposium stages, prize-winning projects, celebrations and campus life, told through {{ $totalPhotos }} genuine photographs.</p>
+        <p class="gx-kicker gx-in" style="--d: 1">{{ $page->t('hero.kicker') }}</p>
+        <h1 id="gx-hero-title" class="gx-in" style="--d: 2">{{ $page->t('hero.title') }}</h1>
+        <p class="gx-hero__lede gx-in" style="--d: 3">{{ $page->t('hero.lede') }}</p>
         <div class="gx-hero__actions gx-in" style="--d: 4">
-          <a class="btn btn--primary" href="#hilaricas">HiLARICAS gallery <x-icon name="arrow-right" size="18" /></a>
-          <a class="btn btn--ghost-light" href="#spyder">SPYDER gallery</a>
+          <a class="btn btn--primary" href="#hilaricas">{{ $page->t('hero.primary_button') }} <x-icon name="arrow-right" size="18" /></a>
+          <a class="btn btn--ghost-light" href="#spyder">{{ $page->t('hero.secondary_button') }}</a>
         </div>
         <ul class="gx-stats gx-in" style="--d: 5">
-          <li data-counter><strong>{{ $totalPhotos }}</strong> photos</li>
-          <li data-counter><strong>{{ count($albums) }}</strong> event galleries</li>
+          <li data-counter><strong>{{ $totalPhotos }}</strong> {{ $page->t('hero.photos') }}</li>
+          <li data-counter><strong>{{ count($albums) }}</strong> {{ $page->t('hero.galleries') }}</li>
           @if ($years->isNotEmpty())
-            <li><strong>{{ $years->min() }}–{{ $years->max() }}</strong> years covered</li>
+            <li><strong>{{ $years->min() }}–{{ $years->max() }}</strong> {{ $page->t('hero.years') }}</li>
           @endif
         </ul>
       </div>

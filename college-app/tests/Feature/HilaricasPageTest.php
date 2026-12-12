@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Illuminate\Support\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SeedsSiteContent;
 use Tests\TestCase;
 
 /**
@@ -13,8 +14,7 @@ class HilaricasPageTest extends TestCase
 {
     // pages are built from the database, filled with the real content (DatabaseSeeder -> ContentSeeder)
     use RefreshDatabase;
-
-    protected $seed = true;
+    use SeedsSiteContent;
 
     protected function tearDown(): void
     {

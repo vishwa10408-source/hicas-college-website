@@ -19,6 +19,11 @@ class SiteLink
             return $link;
         }
 
+        // a file uploaded in the admin panel (e.g. a syllabus PDF)
+        if (str_starts_with($link, 'storage/uploads/')) {
+            return asset($link);
+        }
+
         [$name, $anchor] = array_pad(explode('#', $link, 2), 2, null);
 
         return route($name).($anchor !== null ? '#'.$anchor : '');

@@ -5,8 +5,6 @@
 --}}
 @extends('layouts.public')
 
-@section('title', 'News & Resources')
-@section('description', 'News, announcements, downloads and academic resources from the Department of Information Technology, Hindusthan College of Arts & Science, Coimbatore.')
 
 @php
     use App\Support\SiteLink;
@@ -20,18 +18,20 @@
     $s = config('spyder');
 @endphp
 
+@php
+    // banner and search-engine text: config('pages.news'), edited in the admin panel
+    $page = \App\Support\PageContent::for('news', [
+        'announcement_count' => $announcements->count(),
+        'download_count' => $downloads->count(),
+        'resource_count' => count($news['resources']),
+    ]);
+@endphp
+
+@section('title', $page->plain('meta.title'))
+@section('description', $page->plain('meta.description'))
+
 @section('content')
-  @include('partials.page-hero', [
-      'eyebrow' => 'News & Resources',
-      'title' => 'News, notices and student resources',
-      'lede' => 'Department announcements, event updates, downloads and trusted learning resources, all in one place.',
-      'image' => 'assets/images/spyder/spyder-2023-team-lg.webp',
-      'chips' => [
-          ['icon' => 'megaphone', 'text' => $announcements->count().' announcements'],
-          ['icon' => 'download', 'text' => $downloads->count().' downloads'],
-          ['icon' => 'book-open', 'text' => count($news['resources']).' learning resources'],
-      ],
-  ])
+  @include('partials.page-hero', $page->hero())
 
   <nav class="subnav" aria-label="Sections of this page">
     <div class="container">

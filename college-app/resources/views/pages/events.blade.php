@@ -6,8 +6,6 @@
 --}}
 @extends('layouts.public')
 
-@section('title', 'Events & SPYDER Symposium')
-@section('description', 'SPYDER, the national-level technical symposium of the Department of IT, Hindusthan College of Arts & Science: events, rules, schedule, prizes, organisers and past editions.')
 
 @php
     use Illuminate\Support\Carbon;
@@ -56,19 +54,16 @@
     ];
 @endphp
 
+@php
+    // banner and search-engine text: config('pages.events'), edited in the admin panel
+    $page = \App\Support\PageContent::for('events');
+@endphp
+
+@section('title', $page->plain('meta.title'))
+@section('description', $page->plain('meta.description'))
+
 @section('content')
-  @include('partials.page-hero', [
-      'eyebrow' => 'Events',
-      'title' => $s['name'].' '.$s['edition'].': '.$s['tagline'],
-      'lede' => 'The annual symposium of the '.$s['organiser'].', together with the competitions, fests and activities that keep the department busy all year.',
-      'image' => 'assets/images/spyder/spyder-2026-stage-lg.webp',
-      'chips' => [
-          ['icon' => 'calendar', 'text' => $date->format('j F Y')],
-          ['icon' => 'map-pin', 'text' => $s['venue']],
-          ['icon' => 'trophy', 'text' => count($s['events']).' events'],
-          ['icon' => 'image', 'text' => $editions->count().' editions in our gallery'],
-      ],
-  ])
+  @include('partials.page-hero', $page->hero())
 
   <nav class="subnav" aria-label="Sections of this page">
     <div class="container">

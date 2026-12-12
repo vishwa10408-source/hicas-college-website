@@ -4,8 +4,6 @@
 --}}
 @extends('layouts.public')
 
-@section('title', 'Labs & Facilities')
-@section('description', 'Computer laboratories, development tools and learning resources available to B.Sc. IT students at Hindusthan College of Arts & Science, Coimbatore.')
 
 @php
     $dept = config('department');
@@ -19,18 +17,16 @@
     ];
 @endphp
 
+@php
+    // banner and search-engine text: config('pages.facilities'), edited in the admin panel
+    $page = \App\Support\PageContent::for('facilities');
+@endphp
+
+@section('title', $page->plain('meta.title'))
+@section('description', $page->plain('meta.description'))
+
 @section('content')
-  @include('partials.page-hero', [
-      'eyebrow' => 'Facilities',
-      'title' => 'Labs, tools and resources for hands-on learning',
-      'lede' => 'Where B.Sc. IT students practise programming, build projects and explore new technology.',
-      'image' => 'assets/images/site/seminar-hall.jpg',
-      'chips' => [
-          ['icon' => 'monitor', 'text' => 'Computer laboratories'],
-          ['icon' => 'presentation', 'text' => 'Bharathiyar Hall, F Block'],
-          ['icon' => 'book-open', 'text' => 'Library & e-resources'],
-      ],
-  ])
+  @include('partials.page-hero', $page->hero())
 
   {{-- Computer labs --}}
   <section class="section">

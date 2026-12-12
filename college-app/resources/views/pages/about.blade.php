@@ -1,62 +1,42 @@
 {{--
     About the department. Vision & mission are marked as drafts until the department confirms them.
-    History milestones come from dated records (config/department.php, spyder.php, achievements.php).
+    All wording and page photos: config('pages.about'), edited in the admin panel (Page text & banners);
+    {tokens} in that text are filled in by App\Support\PageContent.
+    History milestones can point to an Achievements entry and then use its title / description.
 --}}
 @extends('layouts.public')
 
-@section('title', 'About the Department')
-@section('description', 'About the Department of Information Technology at Hindusthan College of Arts & Science, Coimbatore: established 2007, history, vision, mission, infrastructure and career opportunities.')
-
 @php
+    use App\Support\PageContent;
+    use App\Support\SiteLink;
+
+    $page = PageContent::for('about');
     $dept = config('department');
     $hod = $dept['hod'];
-    $spyder = config('spyder');
     $ach = collect(config('achievements.items'))->keyBy('slug');
-    $firstSpyder = collect(config('gallery.spyder'))->min('year');
 
-    // milestones: [year, title, text] - each one taken from a dated, published record
-    $milestones = [
-        [$dept['department_founded'], 'Department established', 'Founded with a vision to advance, evolve and enhance students to meet the current needs of the industry.'],
-        [$firstSpyder, 'SPYDER in our photo archive', 'The earliest SPYDER national-level technical symposium in the department\'s published gallery.'],
-        [2019, $ach['mass-green-2019']['title'], $ach['mass-green-2019']['text']],
-        [2020, 'Best Department of the college', $ach['best-department-2020']['text']],
-        [2023, $ach['hitron-2023-overall']['title'], $ach['hitron-2023-overall']['text']],
-        [2024, 'Students build the SPYDER website', 'Online registration and automatic e-certificates, honoured by the Trustee. The same year a team reached the Smart India Hackathon finals.'],
-        [2025, 'Overall winners at Jarvis 1.0, DevFest organisers', 'National-level symposium title, and IT students coordinate Google DevFest 2025 for GDG Coimbatore.'],
-        [2026, 'Overall winners at Astound, SPYDER '.$spyder['edition'], 'Five prizes across three events at Astound, followed by the '.$spyder['edition'].' edition of SPYDER.'],
-    ];
-
-    $goals = [
-        ['icon' => 'code', 'title' => 'Build software', 'text' => 'Design, develop and test applications using sound programming practices.'],
-        ['icon' => 'database', 'title' => 'Manage data & systems', 'text' => 'Work with databases, operating systems and networks that organisations depend on.'],
-        ['icon' => 'shield', 'title' => 'Work securely', 'text' => 'Apply security principles and act responsibly with technology and data.'],
-        ['icon' => 'users', 'title' => 'Communicate & collaborate', 'text' => 'Explain technical ideas clearly and contribute effectively to teams.'],
-        ['icon' => 'compass', 'title' => 'Keep learning', 'text' => 'Adapt to new tools and technologies throughout a changing career.'],
-        ['icon' => 'lightbulb', 'title' => 'Solve real problems', 'text' => 'Analyse needs and use IT to create practical, useful solutions.'],
-    ];
+    // milestones: [year, title, text]; an empty title / text comes from the linked achievement
+    $milestones = collect($page->get('history.milestones', []))->map(fn ($m) => [
+        $page->plainText($m['year'] ?? ''),
+        filled($m['title'] ?? null) ? $page->format($m['title']) : ($ach[$m['achievement'] ?? '']['title'] ?? ''),
+        filled($m['text'] ?? null) ? $page->format($m['text']) : ($ach[$m['achievement'] ?? '']['text'] ?? ''),
+    ]);
 @endphp
 
+@section('title', $page->plain('meta.title'))
+@section('description', $page->plain('meta.description'))
+
 @section('content')
-  @include('partials.page-hero', [
-      'eyebrow' => 'About',
-      'title' => $dept['name'],
-      'lede' => 'Since '.$dept['department_founded'].', preparing students to build, manage and secure the information systems that modern organisations run on.',
-      'image' => 'assets/images/spyder/spyder-2023-stage-lg.webp',
-      'chips' => [
-          ['icon' => 'calendar', 'text' => 'Established '.$dept['department_founded']],
-          ['icon' => 'graduation-cap', 'text' => $dept['graduates_per_year'].' graduates every year'],
-          ['icon' => 'award', 'text' => 'Best Department, 2020'],
-      ],
-  ])
+  @include('partials.page-hero', $page->hero())
 
   {{-- College management (config/management.php, from the official "About the Trust" page) --}}
   @php $mgmt = config('management'); @endphp
   <section class="section mgmt" aria-labelledby="mgmt-title">
     <div class="container">
       <div class="section-head">
-        <p class="section-label">Our Management</p>
+        <p class="section-label">{{ $page->t('management.label') }}</p>
         <h2 id="mgmt-title">{{ $mgmt['trust'] }}</h2>
-        <p>The college is run by the {{ $mgmt['trust'] }}, established in {{ $mgmt['trust_founded'] }}.</p>
+        <p>{{ $page->t('management.text') }}</p>
       </div>
       <ul class="grid grid--4 mgmt__grid">
         @foreach ($mgmt['members'] as $member)
@@ -75,7 +55,7 @@
         @endforeach
       </ul>
       <p class="mgmt__source">
-        Source: <a href="{{ $mgmt['source'] }}" target="_blank" rel="noopener">hicas.ac.in, About the Trust</a>
+        {{ $page->t('management.source') }}
       </p>
     </div>
   </section>
@@ -84,32 +64,19 @@
   <section class="section">
     <div class="container split">
       <div class="prose">
-        <p class="section-label">Department Overview</p>
-        <h2>An IT department focused on practical learning</h2>
-        <p class="lede">
-          The {{ $dept['name'] }} at {{ $dept['college'] }}, {{ $dept['city'] }}, was established in {{ $dept['department_founded'] }}
-          and prepares over {{ rtrim($dept['graduates_per_year'], '+') }} graduates every year to become leaders in academics, industry and government.
-        </p>
-        <p>
-          It offers the {{ $dept['programme'] }} programme, a {{ $dept['programme_facts']['duration_phrase'] }} undergraduate degree, and the
-          {{ $dept['pg_programme'] }} postgraduate programme. Internship training programmes and guided project work give students
-          exposure to the industrial environment, supported by the college's placement centre and an alumni network in leading IT companies.
-        </p>
-        <p>
-          Students learn to program, design databases, build for the web, understand networks and apply security,
-          and they put these skills to work in the lab and in projects. The goal is graduates who understand
-          <strong>how</strong> technology works and can use it confidently in their careers.
-        </p>
-        <x-facts class="details--spaced" :items="[
-            'College established' => $dept['college_founded'],
-            'Department established' => $dept['department_founded'],
-            'Programmes offered' => $dept['programme_short'].', M.Sc. IT',
-            'Affiliation' => $dept['programme_facts']['affiliation'],
-        ]" />
+        <p class="section-label">{{ $page->t('overview.label') }}</p>
+        <h2>{{ $page->t('overview.title') }}</h2>
+        <p class="lede">{{ $page->t('overview.lede') }}</p>
+        @foreach ($page->get('overview.paragraphs', []) as $paragraph)
+          <p>{{ $page->format($paragraph) }}</p>
+        @endforeach
+        <x-facts class="details--spaced" :items="collect($page->get('overview.facts', []))->mapWithKeys(fn ($f) => [$page->plainText($f['label'] ?? '') => $page->plainText($f['value'] ?? '')])->all()" />
       </div>
       <figure class="photo photo--landscape">
-        <img src="{{ asset('assets/images/spyder/spyder-2024-group-sm.webp') }}" alt="IT department students and faculty at SPYDER 2024" width="760" height="507" loading="lazy">
-        <figcaption>Students and faculty at SPYDER 2024</figcaption>
+        <img src="{{ asset($page->get('overview.image')) }}" alt="{{ $page->plain('overview.alt') }}"{{ PageContent::size($page->get('overview.image')) }} loading="lazy">
+        @if (filled($page->get('overview.caption')))
+          <figcaption>{{ $page->t('overview.caption') }}</figcaption>
+        @endif
       </figure>
     </div>
   </section>
@@ -118,36 +85,31 @@
        until then the section describes the department's focus (not presented as an official statement). --}}
   @php
       $official = filled($dept['vision'] ?? null) && ! empty($dept['mission'] ?? []);
-      $vision = $official ? $dept['vision'] : 'To develop competent and ethical information technology professionals who use technology to create value for industry and society.';
-      $mission = $official ? $dept['mission'] : [
-          'Provide a strong foundation in computing through practical, lab-based learning.',
-          'Keep teaching connected to current tools and industry practice.',
-          'Encourage problem solving, teamwork, communication and lifelong learning.',
-          'Promote the responsible and ethical use of technology.',
-      ];
+      $vision = $official ? $dept['vision'] : $page->plain('vision.draft_aim');
+      $mission = $official ? $dept['mission'] : array_map($page->plainText(...), $page->get('vision.draft_points', []));
   @endphp
   <section class="section section--mint" aria-labelledby="vision-title">
     <div class="container">
       <div class="section-head section-head--media">
         <div>
-          <p class="section-label">{{ $official ? 'Vision & Mission' : 'Our Focus' }}</p>
-          <h2 id="vision-title">What the department works towards</h2>
+          <p class="section-label">{{ $page->t($official ? 'vision.label' : 'vision.label_draft') }}</p>
+          <h2 id="vision-title">{{ $page->t('vision.title') }}</h2>
         </div>
-        <x-campus-photo folder="achievements" name="hitron-2023-overall" caption="HITRON 2023: Overall Championship" alt="{{ $dept['name'] }} students after winning the Overall Championship at HITRON 2023" />
+        <x-campus-photo :src="$page->get('vision.image')" :caption="$page->plain('vision.caption')" :alt="$page->plain('vision.alt')" />
       </div>
       <div class="grid grid--2">
         <article class="card">
           <span class="card__icon"><x-icon name="eye" size="24" /></span>
-          <h3>{{ $official ? 'Vision' : 'Our aim' }}</h3>
+          <h3>{{ $page->t($official ? 'vision.vision_heading' : 'vision.vision_heading_draft') }}</h3>
           <p>{{ $vision }}</p>
           <dl class="aim-stats">
-            <div><dt>Established</dt><dd>{{ $dept['department_founded'] }}</dd></div>
-            <div data-counter><dt>Graduates every year</dt><dd>{{ $dept['graduates_per_year'] }}</dd></div>
+            <div><dt>{{ $page->t('vision.established') }}</dt><dd>{{ $dept['department_founded'] }}</dd></div>
+            <div data-counter><dt>{{ $page->t('vision.graduates') }}</dt><dd>{{ $dept['graduates_per_year'] }}</dd></div>
           </dl>
         </article>
         <article class="card">
           <span class="card__icon"><x-icon name="target" size="24" /></span>
-          <h3>{{ $official ? 'Mission' : 'How we get there' }}</h3>
+          <h3>{{ $page->t($official ? 'vision.mission_heading' : 'vision.mission_heading_draft') }}</h3>
           <ul class="check-list check-list--flush">
             @foreach ($mission as $point)
               <li><span class="check-list__icon"><x-icon name="check" size="16" /></span><div>{{ $point }}</div></li>
@@ -162,10 +124,10 @@
   <section class="section" aria-labelledby="hod-title">
     <div class="container">
       <div class="section-head">
-        <p class="section-label">Head of Department</p>
-        <h2 id="hod-title">{{ filled($hod['message']) ? 'A message from the HOD' : 'Department leadership' }}</h2>
+        <p class="section-label">{{ $page->t('hod.label') }}</p>
+        <h2 id="hod-title">{{ $page->t(filled($hod['message']) ? 'hod.title' : 'hod.title_no_message') }}</h2>
       </div>
-      @include('partials.hod-card', ['action' => ['href' => route('faculty'), 'text' => 'Meet the faculty']])
+      @include('partials.hod-card', ['action' => ['href' => route('faculty'), 'text' => $page->plain('hod.button')]])
     </div>
   </section>
 
@@ -174,18 +136,18 @@
     <div class="container">
       <div class="section-head section-head--media section-head--flip">
         <div>
-          <p class="section-label">Programme Outcomes</p>
-          <h2 id="goals-title">What our graduates should be able to do</h2>
-          <p class="lede">The skills and qualities the {{ $dept['programme_short'] }} programme is designed to develop.</p>
+          <p class="section-label">{{ $page->t('goals.label') }}</p>
+          <h2 id="goals-title">{{ $page->t('goals.title') }}</h2>
+          <p class="lede">{{ $page->t('goals.lede') }}</p>
         </div>
-        <x-campus-photo folder="achievements" name="techkriti-2024" caption="TechKriti’24: overall runner-up" alt="The IT department team that finished overall runner-up at TechKriti’24" />
+        <x-campus-photo :src="$page->get('goals.image')" :caption="$page->plain('goals.caption')" :alt="$page->plain('goals.alt')" />
       </div>
       <ul class="journey journey--auto">
-        @foreach ($goals as $goal)
+        @foreach ($page->get('goals.items', []) as $goal)
           <li class="journey__step">
             <span class="card__icon"><x-icon :name="$goal['icon']" size="22" /></span>
-            <h3>{{ $goal['title'] }}</h3>
-            <p>{{ $goal['text'] }}</p>
+            <h3>{{ $page->format($goal['title']) }}</h3>
+            <p>{{ $page->format($goal['text']) }}</p>
           </li>
         @endforeach
       </ul>
@@ -197,17 +159,16 @@
     <div class="container">
       <div class="section-head section-head--media">
         <div>
-          <p class="section-label">Teaching Approach</p>
-          <h2 id="approach-title">How learning works in the department</h2>
-          <p class="lede">Every topic moves from idea to practice, so students understand both the "why" and the "how".</p>
+          <p class="section-label">{{ $page->t('approach.label') }}</p>
+          <h2 id="approach-title">{{ $page->t('approach.title') }}</h2>
+          <p class="lede">{{ $page->t('approach.lede') }}</p>
         </div>
-        <x-campus-photo folder="achievements" name="nexera-2025" caption="NEXERA’25: second place" alt="Two IT students with their certificates after placing second at NEXERA’25" />
+        <x-campus-photo :src="$page->get('approach.image')" :caption="$page->plain('approach.caption')" :alt="$page->plain('approach.alt')" />
       </div>
       <ol class="steps">
-        <li><strong>Understand the concept</strong><p>Classroom sessions explain the theory behind each topic with clear, everyday examples.</p></li>
-        <li><strong>Practise in the lab</strong><p>Students write, run and debug programs on real systems to make the idea stick.</p></li>
-        <li><strong>Build something</strong><p>Assignments and mini projects bring several topics together into working software.</p></li>
-        <li><strong>Present &amp; reflect</strong><p>Seminars and project reviews build confidence in explaining technical work.</p></li>
+        @foreach ($page->get('approach.steps', []) as $step)
+          <li><strong>{{ $page->format($step['title']) }}</strong><p>{{ $page->format($step['text']) }}</p></li>
+        @endforeach
       </ol>
     </div>
   </section>
@@ -217,32 +178,19 @@
     <div class="container">
       <div class="section-head section-head--media section-head--flip">
         <div>
-          <p class="section-label">Learning Culture</p>
-          <h2 id="values-title">What we encourage in every student</h2>
+          <p class="section-label">{{ $page->t('values.label') }}</p>
+          <h2 id="values-title">{{ $page->t('values.title') }}</h2>
         </div>
-        <x-campus-photo folder="achievements" name="aic-raise-2024" caption="Innovatheathon 2024: Best Innovation Project" alt="IT students and faculty with the Best Innovation Project Award from Innovatheathon 2024" />
+        <x-campus-photo :src="$page->get('values.image')" :caption="$page->plain('values.caption')" :alt="$page->plain('values.alt')" />
       </div>
       <div class="grid grid--4">
-        <article class="card">
-          <span class="card__icon"><x-icon name="lightbulb" size="22" /></span>
-          <h3>Curiosity</h3>
-          <p>Asking questions, exploring new tools and enjoying the process of figuring things out.</p>
-        </article>
-        <article class="card">
-          <span class="card__icon"><x-icon name="shield" size="22" /></span>
-          <h3>Integrity</h3>
-          <p>Honest work, respect for others' ideas and responsible handling of data and systems.</p>
-        </article>
-        <article class="card">
-          <span class="card__icon"><x-icon name="users" size="22" /></span>
-          <h3>Collaboration</h3>
-          <p>Learning with and from classmates, seniors and teachers, the way real IT teams work.</p>
-        </article>
-        <article class="card">
-          <span class="card__icon"><x-icon name="award" size="22" /></span>
-          <h3>Excellence</h3>
-          <p>Taking pride in work that is correct, well-tested and clearly explained.</p>
-        </article>
+        @foreach ($page->get('values.items', []) as $value)
+          <article class="card">
+            <span class="card__icon"><x-icon :name="$value['icon']" size="22" /></span>
+            <h3>{{ $page->format($value['title']) }}</h3>
+            <p>{{ $page->format($value['text']) }}</p>
+          </article>
+        @endforeach
       </div>
     </div>
   </section>
@@ -251,12 +199,14 @@
   <section class="section section--sky" aria-labelledby="history-title">
     <div class="container split split--top">
       <div>
-        <p class="section-label">History &amp; Development</p>
-        <h2 id="history-title">From {{ $dept['department_founded'] }} to today</h2>
-        <p class="lede">Milestones from the department's published record.</p>
+        <p class="section-label">{{ $page->t('history.label') }}</p>
+        <h2 id="history-title">{{ $page->t('history.title') }}</h2>
+        <p class="lede">{{ $page->t('history.lede') }}</p>
         <figure class="photo photo--landscape photo--spaced">
-          <img src="{{ asset('assets/images/achievements/best-department-2020-sm.webp') }}" alt="College Day 2020, when the IT department was recognised as Best Department" loading="lazy">
-          <figcaption>College Day 2020: Best Department</figcaption>
+          <img src="{{ asset($page->get('history.image')) }}" alt="{{ $page->plain('history.alt') }}" loading="lazy">
+          @if (filled($page->get('history.caption')))
+            <figcaption>{{ $page->t('history.caption') }}</figcaption>
+          @endif
         </figure>
       </div>
       <ol class="timeline timeline--year">
@@ -278,33 +228,21 @@
     <div class="container">
       <div class="section-head section-head--media">
         <div>
-          <p class="section-label">Infrastructure &amp; Environment</p>
-          <h2 id="infra-title">Where learning happens</h2>
-          <p class="lede">Laboratories, event venues and a culture where students learn by building, presenting and competing.</p>
+          <p class="section-label">{{ $page->t('infrastructure.label') }}</p>
+          <h2 id="infra-title">{{ $page->t('infrastructure.title') }}</h2>
+          <p class="lede">{{ $page->t('infrastructure.lede') }}</p>
         </div>
-        <x-campus-photo folder="spyder" name="spyder-2018-address" caption="SPYDER 2018 inauguration" alt="SPYDER 2018: address at the inauguration of the department's technical symposium" />
+        <x-campus-photo :src="$page->get('infrastructure.image')" :caption="$page->plain('infrastructure.caption')" :alt="$page->plain('infrastructure.alt')" />
       </div>
       <div class="grid grid--4">
-        <a class="card card--hover" href="{{ route('facilities') }}">
-          <span class="card__icon"><x-icon name="monitor" size="22" /></span>
-          <h3>Computer laboratories</h3>
-          <p>Programming, database, networking and project work on industry-standard software.</p>
-        </a>
-        <a class="card card--hover" href="{{ route('events') }}">
-          <span class="card__icon"><x-icon name="presentation" size="22" /></span>
-          <h3>Bharathiyar Hall</h3>
-          <p>F Block venue that hosts SPYDER, the department's national-level technical symposium.</p>
-        </a>
-        <a class="card card--hover" href="{{ route('student-life') }}#projects">
-          <span class="card__icon"><x-icon name="code" size="22" /></span>
-          <h3>Build culture</h3>
-          <p>Students build real software for the college, from visitor management to e-certificates.</p>
-        </a>
-        <a class="card card--hover" href="{{ route('news') }}#resources">
-          <span class="card__icon"><x-icon name="book-open" size="22" /></span>
-          <h3>Library &amp; e-resources</h3>
-          <p>College library plus free platforms such as NPTEL, SWAYAM and the National Digital Library.</p>
-        </a>
+        @foreach ($page->get('infrastructure.cards', []) as $card)
+          @php $link = $page->plainText($card['link'] ?? ''); @endphp
+          <a class="card card--hover" href="{{ PageContent::href($link) ?? '#' }}" @if (SiteLink::isExternal($link)) target="_blank" rel="noopener" @endif>
+            <span class="card__icon"><x-icon :name="$card['icon']" size="22" /></span>
+            <h3>{{ $page->format($card['title']) }}</h3>
+            <p>{{ $page->format($card['text']) }}</p>
+          </a>
+        @endforeach
       </div>
     </div>
   </section>
@@ -314,11 +252,11 @@
     <div class="container">
       <div class="section-head section-head__row">
         <div>
-          <p class="section-label">Career Opportunities</p>
-          <h2 id="career-title">Alumni in leading IT companies</h2>
-          <p class="lede">The department has produced professionals holding key positions in the IT industry in India and abroad.</p>
+          <p class="section-label">{{ $page->t('careers.label') }}</p>
+          <h2 id="career-title">{{ $page->t('careers.title') }}</h2>
+          <p class="lede">{{ $page->t('careers.lede') }}</p>
         </div>
-        <a class="btn btn--ghost" href="{{ route('careers') }}">Placements &amp; careers <x-icon name="arrow-right" size="18" /></a>
+        <a class="btn btn--ghost" href="{{ route('careers') }}">{{ $page->t('careers.button') }} <x-icon name="arrow-right" size="18" /></a>
       </div>
       <ul class="logo-wall">
         @foreach ($dept['recruiters'] as $company)
@@ -331,26 +269,20 @@
           </li>
         @endforeach
       </ul>
-      <p class="source-note"><x-icon name="link" size="16" /> Department facts from the official <a href="{{ $dept['source_url'] }}" target="_blank" rel="noopener">SPYDER website</a>.</p>
+      <p class="source-note"><x-icon name="link" size="16" /> {{ $page->t('careers.source') }}</p>
     </div>
   </section>
 
   {{-- About the college --}}
   <section class="section" aria-labelledby="college-title">
     <div class="container split">
-      <x-campus-photo name="campus-aerial-blocks" class="photo--landscape" alt="Aerial view of the {{ $dept['college'] }} campus buildings and grounds" />
+      <x-campus-photo :src="$page->get('college.image')" class="photo--landscape" :alt="$page->plain('college.alt')" />
       <div class="prose">
-        <p class="section-label">Our College</p>
-        <h2 id="college-title">Part of {{ $dept['college'] }}</h2>
-        <p class="lede">
-          The department is part of {{ $dept['college'] }}, {{ $dept['city'] }}, established in {{ $dept['college_founded'] }}
-          under the Hindusthan Educational and Charitable Trust (founded {{ $dept['trust_founded'] }}).
-        </p>
-        <p>
-          Being part of a multi-disciplinary college means IT students share a campus with peers from many other
-          subjects: useful practice for careers where technology serves every kind of organisation.
-        </p>
-        <a class="text-link" href="{{ $dept['links']['college'] }}" target="_blank" rel="noopener">Visit the college website <x-icon name="arrow-up-right" size="15" /></a>
+        <p class="section-label">{{ $page->t('college.label') }}</p>
+        <h2 id="college-title">{{ $page->t('college.title') }}</h2>
+        <p class="lede">{{ $page->t('college.lede') }}</p>
+        <p>{{ $page->t('college.text') }}</p>
+        <a class="text-link" href="{{ $dept['links']['college'] }}" target="_blank" rel="noopener">{{ $page->t('college.link_text') }} <x-icon name="arrow-up-right" size="15" /></a>
       </div>
     </div>
   </section>
@@ -360,12 +292,12 @@
     <div class="container">
       <div class="cta">
         <div>
-          <h2>Meet the people and the programme</h2>
-          <p>Learn who teaches in the department and what you will study, year by year.</p>
+          <h2>{{ $page->t('cta.title') }}</h2>
+          <p>{{ $page->t('cta.text') }}</p>
         </div>
         <div class="cta__actions">
-          <a class="btn btn--primary" href="{{ route('programme') }}">The programme <x-icon name="arrow-right" size="18" /></a>
-          <a class="btn btn--ghost-light" href="{{ route('faculty') }}">Our faculty</a>
+          <a class="btn btn--primary" href="{{ route('programme') }}">{{ $page->t('cta.primary_button') }} <x-icon name="arrow-right" size="18" /></a>
+          <a class="btn btn--ghost-light" href="{{ route('faculty') }}">{{ $page->t('cta.secondary_button') }}</a>
         </div>
       </div>
     </div>

@@ -5,8 +5,6 @@
 --}}
 @extends('layouts.public')
 
-@section('title', 'Contact')
-@section('description', 'Contact the Department of Information Technology, Hindusthan College of Arts & Science, Coimbatore.')
 
 @php
     $dept = config('department');
@@ -14,18 +12,16 @@
     $tel = fn (?string $number) => $number ? preg_replace('/[^+\d]/', '', $number) : null;
 @endphp
 
+@php
+    // banner and search-engine text: config('pages.contact'), edited in the admin panel
+    $page = \App\Support\PageContent::for('contact');
+@endphp
+
+@section('title', $page->plain('meta.title'))
+@section('description', $page->plain('meta.description'))
+
 @section('content')
-  @include('partials.page-hero', [
-      'eyebrow' => 'Contact',
-      'title' => 'Get in touch',
-      'lede' => 'Questions about the programme, admissions, SPYDER or the department? Here is how to reach us.',
-      'image' => 'assets/images/site/campus-building.jpg',
-      'chips' => [
-          ['icon' => 'map-pin', 'text' => $c['address'].' - '.$c['postcode']],
-          ['icon' => 'phone', 'text' => $c['phone']],
-          ['icon' => 'mail', 'text' => $c['spyder_email']],
-      ],
-  ])
+  @include('partials.page-hero', $page->hero())
 
   <section class="section">
     <div class="container">

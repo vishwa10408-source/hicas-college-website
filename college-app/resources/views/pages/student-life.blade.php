@@ -9,8 +9,6 @@
 --}}
 @extends('layouts.public')
 
-@section('title', 'Student Corner')
-@section('description', 'Student Corner of the Department of IT, Hindusthan College of Arts & Science: student projects, the SPYDER web team, clubs, coding activities, certifications and internships.')
 
 @push('head')
   <script defer src="{{ asset('js/student-life.js') }}"></script>
@@ -54,18 +52,19 @@
     $certifications = ['Networking (e.g. Cisco CCNA)', 'Cloud (e.g. AWS, Microsoft Azure fundamentals)', 'Security (e.g. CompTIA Security+)', 'Data analytics', 'Programming language certifications', 'NPTEL / SWAYAM online courses'];
 @endphp
 
+@php
+    // banner and search-engine text: config('pages.student-life'), edited in the admin panel
+    $page = \App\Support\PageContent::for('student-life', [
+        'project_count' => $projects->count() + 1,
+        'organiser_count' => count($s['organisers']['UG']) + count($s['organisers']['PG']),
+    ]);
+@endphp
+
+@section('title', $page->plain('meta.title'))
+@section('description', $page->plain('meta.description'))
+
 @section('content')
-  @include('partials.page-hero', [
-      'eyebrow' => 'Student Corner',
-      'title' => 'Code, create and connect beyond the classroom',
-      'lede' => 'Software built for the college, websites run by students, hackathon finals and the people who make every event happen.',
-      'image' => 'assets/images/spyder/spyder-2025-volunteers-lg.webp',
-      'chips' => [
-          ['icon' => 'code', 'text' => ($projects->count() + 1).' student-built software projects'],
-          ['icon' => 'users', 'text' => (count($s['organisers']['UG']) + count($s['organisers']['PG'])).' SPYDER student organisers'],
-          ['icon' => 'trophy', 'text' => 'Smart India Hackathon finalists'],
-      ],
-  ])
+  @include('partials.page-hero', $page->hero())
 
   <nav class="subnav" aria-label="Sections of this page">
     <div class="container">

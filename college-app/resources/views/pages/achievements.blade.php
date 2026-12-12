@@ -8,9 +8,6 @@
 --}}
 @extends('layouts.public')
 
-@section('title', 'Achievements & Placements')
-@section('description', 'Student and department achievements of the Department of IT, Hindusthan College of Arts & Science: technical contests, hackathons, student projects, sports, cultural events and placements.')
-
 @push('head')
   <script defer src="{{ asset('js/achievements.js') }}"></script>
 @endpush
@@ -39,11 +36,23 @@
     }
 @endphp
 
+@php
+    // banner and search-engine text: config('pages.achievements'), edited in the admin panel
+    $page = \App\Support\PageContent::for('achievements', [
+        'first_year' => substr($first['date'] ?? '', 0, 4),
+        'last_year' => substr($items->first()['date'] ?? '', 0, 4),
+        'best_department_year' => substr($items->firstWhere('slug', 'best-department-2020')['date'] ?? '2020', 0, 4),
+    ]);
+@endphp
+
+@section('title', $page->plain('meta.title'))
+@section('description', $page->plain('meta.description'))
+
 @section('content')
   {{-- Royal hero ------------------------------------------------------------------}}
   <section class="ry-hero" aria-labelledby="ry-title">
     <div class="ry-hero__photo" aria-hidden="true">
-      <img src="{{ asset('assets/images/achievements/jarvis-2025-overall-lg.webp') }}" alt="" fetchpriority="high">
+      <img src="{{ asset($page->get('hero.image')) }}" alt="" fetchpriority="high">
     </div>
     <div class="ry-hero__rays" aria-hidden="true"></div>
     <div class="ry-hero__dust" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -52,7 +61,7 @@
       <nav class="breadcrumb ry-in" aria-label="Breadcrumb">
         <ol>
           <li><a href="{{ route('home') }}">Home</a></li>
-          <li aria-current="page">Achievements</li>
+          <li aria-current="page">{{ $page->plain('hero.eyebrow') }}</li>
         </ol>
       </nav>
 
@@ -74,13 +83,13 @@
         <span class="ry-emblem__icon"><x-icon name="trophy" size="38" /></span>
       </div>
 
-      <p class="ry-kicker ry-in" style="--d: 2">Hall of Fame</p>
-      <h1 id="ry-title" class="ry-in" style="--d: 3">Achievements that make the department <span class="ry-shine">proud</span></h1>
-      <p class="ry-hero__lede ry-in" style="--d: 4">Symposium titles, hackathon finals, software built for the college, national-level sports and more, earned by the students of the {{ $dept['name'] }}.</p>
+      <p class="ry-kicker ry-in" style="--d: 2">{{ $page->t('hero.kicker') }}</p>
+      <h1 id="ry-title" class="ry-in" style="--d: 3">{{ $page->t('hero.title', 'span class="ry-shine"') }}</h1>
+      <p class="ry-hero__lede ry-in" style="--d: 4">{{ $page->t('hero.lede') }}</p>
       <ul class="hero-chips ry-chips ry-in" style="--d: 5">
-        <li><x-icon name="trophy" size="16" /> {{ $items->count() }} recognitions</li>
-        <li><x-icon name="calendar" size="16" /> {{ substr($first['date'], 0, 4) }} - {{ substr($items->first()['date'], 0, 4) }}</li>
-        <li><x-icon name="award" size="16" /> Best Department, {{ substr($items->firstWhere('slug', 'best-department-2020')['date'] ?? '2020', 0, 4) }}</li>
+        @foreach ($page->hero()['chips'] as $chip)
+          <li><x-icon :name="$chip['icon']" size="16" /> {{ $chip['text'] }}</li>
+        @endforeach
       </ul>
     </div>
   </section>
@@ -89,10 +98,10 @@
   <section class="section section--tight ry-stats" aria-label="Achievements in numbers">
     <div class="container">
       <dl class="stat-cards ry-reveal-group">
-        <div class="stat-card"><dt class="sr-only">Recognitions listed</dt><dd><strong data-count="{{ $items->count() }}">{{ $items->count() }}</strong><span>Recognitions listed on this page</span></dd></div>
-        <div class="stat-card"><dt class="sr-only">Technical contests</dt><dd><strong data-count="{{ $counts->get('technical', 0) }}">{{ $counts->get('technical', 0) }}</strong><span>Technical contest results &amp; hackathons</span></dd></div>
-        <div class="stat-card"><dt class="sr-only">Student projects</dt><dd><strong data-count="{{ $counts->get('projects', 0) }}">{{ $counts->get('projects', 0) }}</strong><span>Software projects built for the college</span></dd></div>
-        <div class="stat-card"><dt class="sr-only">Sports</dt><dd><strong data-count="{{ $counts->get('sports', 0) }}">{{ $counts->get('sports', 0) }}</strong><span>Sports &amp; yoga honours, up to national level</span></dd></div>
+        <div class="stat-card"><dt class="sr-only">Recognitions listed</dt><dd><strong data-count="{{ $items->count() }}">{{ $items->count() }}</strong><span>{{ $page->t('stats.recognitions') }}</span></dd></div>
+        <div class="stat-card"><dt class="sr-only">Technical contests</dt><dd><strong data-count="{{ $counts->get('technical', 0) }}">{{ $counts->get('technical', 0) }}</strong><span>{{ $page->t('stats.technical') }}</span></dd></div>
+        <div class="stat-card"><dt class="sr-only">Student projects</dt><dd><strong data-count="{{ $counts->get('projects', 0) }}">{{ $counts->get('projects', 0) }}</strong><span>{{ $page->t('stats.projects') }}</span></dd></div>
+        <div class="stat-card"><dt class="sr-only">Sports</dt><dd><strong data-count="{{ $counts->get('sports', 0) }}">{{ $counts->get('sports', 0) }}</strong><span>{{ $page->t('stats.sports') }}</span></dd></div>
       </dl>
     </div>
   </section>

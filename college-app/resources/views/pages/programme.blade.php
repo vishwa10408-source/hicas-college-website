@@ -4,8 +4,6 @@
 --}}
 @extends('layouts.public')
 
-@section('title', 'B.Sc. Information Technology Programme')
-@section('description', 'B.Sc. Information Technology at Hindusthan College of Arts & Science, Coimbatore: programme details, curriculum overview, skills you will gain and how to apply.')
 
 @php
     $dept = config('department');
@@ -30,18 +28,16 @@
     ];
 @endphp
 
+@php
+    // banner and search-engine text: config('pages.programme'), edited in the admin panel
+    $page = \App\Support\PageContent::for('programme');
+@endphp
+
+@section('title', $page->plain('meta.title'))
+@section('description', $page->plain('meta.description'))
+
 @section('content')
-  @include('partials.page-hero', [
-      'eyebrow' => 'Academics',
-      'title' => $dept['programme'],
-      'lede' => 'A '.$facts['duration_phrase'].' undergraduate degree that takes you from your first program to a complete final-year project.',
-      'image' => 'assets/images/achievements/visitor-management-system-lg.webp',
-      'chips' => [
-          ['icon' => 'calendar', 'text' => $facts['duration'].' · '.$facts['semesters'].' semesters'],
-          ['icon' => 'graduation-cap', 'text' => $facts['level']],
-          ['icon' => 'building', 'text' => 'Autonomous college'],
-      ],
-  ])
+  @include('partials.page-hero', $page->hero())
 
   <section class="section">
     <div class="container page-layout">

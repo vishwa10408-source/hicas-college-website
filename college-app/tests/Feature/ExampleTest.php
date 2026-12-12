@@ -3,14 +3,14 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SeedsSiteContent;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
     // pages are built from the database, filled with the real content (DatabaseSeeder -> ContentSeeder)
     use RefreshDatabase;
-
-    protected $seed = true;
+    use SeedsSiteContent;
 
     /**
      * A basic test example.

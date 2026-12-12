@@ -5,8 +5,6 @@
 --}}
 @extends('layouts.public')
 
-@section('title', 'Placements & Careers')
-@section('description', 'Placements, recruiters, career paths, internships, higher studies and certifications for B.Sc. Information Technology graduates of Hindusthan College of Arts & Science.')
 
 @php
     $dept = config('department');
@@ -36,18 +34,16 @@
     $certifications = ['Networking (e.g. Cisco CCNA)', 'Cloud (e.g. AWS, Microsoft Azure fundamentals)', 'Security (e.g. CompTIA Security+)', 'Data analytics', 'Programming language certifications', 'Database certifications'];
 @endphp
 
+@php
+    // banner and search-engine text: config('pages.careers'), edited in the admin panel
+    $page = \App\Support\PageContent::for('careers');
+@endphp
+
+@section('title', $page->plain('meta.title'))
+@section('description', $page->plain('meta.description'))
+
 @section('content')
-  @include('partials.page-hero', [
-      'eyebrow' => 'Placements & Careers',
-      'title' => 'Placements, careers and higher studies after B.Sc. IT',
-      'lede' => 'IT alumni work at companies such as Infosys, Wipro, TCS and Accenture, and IT skills are needed in almost every industry, from banks to hospitals and government.',
-      'image' => 'assets/images/spyder/spyder-2024-stage-lg.webp',
-      'chips' => [
-          ['icon' => 'briefcase', 'text' => count($dept['recruiters']).' leading recruiters'],
-          ['icon' => 'building', 'text' => 'College placement centre'],
-          ['icon' => 'users', 'text' => 'Internship training'],
-      ],
-  ])
+  @include('partials.page-hero', $page->hero())
 
   {{-- Recruiters --}}
   <section class="section" id="recruiters" aria-labelledby="recruiters-title">

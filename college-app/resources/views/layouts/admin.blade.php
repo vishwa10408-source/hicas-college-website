@@ -3,13 +3,14 @@
     Pages set @section('title') and fill @section('content'); optional
     @section('actions') puts buttons (e.g. "Add new") next to the page title.
 
-    The sidebar lists only sections that exist; each module adds its own entry
-    to $nav below, so there are never links to unfinished pages.
+    The sidebar lists only sections that exist: the dashboard, then every module
+    registered in App\Admin\AdminPanel (grouped), so there are never links to unfinished pages.
 --}}
 @php
     $nav = [
         ['route' => 'admin.dashboard', 'match' => 'admin.dashboard', 'label' => 'Dashboard', 'icon' => 'grid'],
     ];
+    $groups = \App\Admin\AdminPanel::navigation();
     $account = [
         ['route' => 'admin.profile.edit', 'match' => 'admin.profile.*', 'label' => 'My profile', 'icon' => 'user'],
     ];
@@ -44,6 +45,15 @@
           <li><a @class(['adm-side__link', 'is-active' => $active]) @if ($active) aria-current="page" @endif href="{{ route($item['route']) }}"><x-icon :name="$item['icon']" size="18" /> {{ $item['label'] }}</a></li>
         @endforeach
       </ul>
+
+      @foreach ($groups as $heading => $links)
+        <p class="adm-side__label">{{ $heading }}</p>
+        <ul>
+          @foreach ($links as $link)
+            <li><a @class(['adm-side__link', 'is-active' => $link['active']]) @if ($link['active']) aria-current="page" @endif href="{{ $link['url'] }}"><x-icon :name="$link['icon']" size="18" /> {{ $link['label'] }}</a></li>
+          @endforeach
+        </ul>
+      @endforeach
 
       <p class="adm-side__label">Account</p>
       <ul>

@@ -69,6 +69,11 @@ class SiteContent
             'legacy_years', 'audience', 'intro', 'intro_photo', 'welcome', 'about', 'includes', 'registration',
             'links', 'email', 'logo', 'media', 'categories', 'events', 'general_rules', 'organisers', 'teams',
         ],
+        // page text, banners and page photos (module M3, App\Support\PageContent)
+        'pages' => [
+            'home', 'about', 'faq', 'programme', 'faculty', 'facilities', 'events', 'spyder', 'hilaricas',
+            'gallery', 'achievements', 'student-life', 'careers', 'news', 'contact',
+        ],
     ];
 
     /** Keys whose value comes from a table instead of site_settings. */
