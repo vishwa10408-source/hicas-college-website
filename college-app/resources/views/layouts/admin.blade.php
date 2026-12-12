@@ -50,7 +50,7 @@
         <p class="adm-side__label">{{ $heading }}</p>
         <ul>
           @foreach ($links as $link)
-            <li><a @class(['adm-side__link', 'is-active' => $link['active']]) @if ($link['active']) aria-current="page" @endif href="{{ $link['url'] }}"><x-icon :name="$link['icon']" size="18" /> {{ $link['label'] }}</a></li>
+            <li><a @class(['adm-side__link', 'is-active' => $link['active']]) @if ($link['active']) aria-current="page" @endif href="{{ $link['url'] }}"><x-icon :name="$link['icon']" size="18" /> {{ $link['label'] }}@if (! empty($link['badge']))<span class="adm-side__count">{{ $link['badge'] }}<span class="adm-sr"> unread</span></span>@endif</a></li>
           @endforeach
         </ul>
       @endforeach

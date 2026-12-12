@@ -3,7 +3,7 @@
     (as {placeholders}); department-level office details appear once they are filled in.
     All wording, links and the campus photo: config('pages.contact'), edited in the admin panel
     (Page text & banners).
-    No contact form yet - a working, validated form is planned for a later module.
+    Enquiry form (M4): partials/enquiry-form, saved by Public\EnquiryController, read in the admin inbox.
 --}}
 @extends('layouts.public')
 
@@ -22,6 +22,10 @@
 
 @section('title', $page->plain('meta.title'))
 @section('description', $page->plain('meta.description'))
+
+@push('head')
+  <script defer src="{{ asset('js/enquiry.js') }}"></script>
+@endpush
 
 @section('content')
   @include('partials.page-hero', $page->hero())
@@ -46,6 +50,23 @@
           </article>
         @endforeach
       </div>
+    </div>
+  </section>
+
+  {{-- Enquiry form (M4): saved for the admin inbox -------------------------------------}}
+  <section class="section section--cream" id="enquiry" aria-labelledby="enquiry-title">
+    <div class="container split split--top enquiry">
+      <div class="prose">
+        <p class="section-label">{{ $page->t('enquiry.label') }}</p>
+        <h2 id="enquiry-title">{{ $page->t('enquiry.title') }}</h2>
+        <p class="lede">{{ $page->t('enquiry.lede') }}</p>
+        <ul class="check-list">
+          @foreach ($page->get('enquiry.points', []) as $point)
+            <li><span class="check-list__icon"><x-icon name="check" size="16" /></span><div>{{ $page->format($point) }}</div></li>
+          @endforeach
+        </ul>
+      </div>
+      @include('partials.enquiry-form', ['page' => $page])
     </div>
   </section>
 

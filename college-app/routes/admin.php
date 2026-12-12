@@ -2,6 +2,7 @@
 
 use App\Admin\AdminPanel;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\EnquiryController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\ResourceController;
@@ -72,6 +73,19 @@ Route::middleware(['auth', 'admin'])->group(function () {
         ->group(function () {
             Route::get('/', 'edit')->name('edit');
             Route::put('/', 'update')->name('update');
+        });
+
+    // inbox: enquiries from the Contact page form (M4) - view, search, mark read / unread, delete
+    Route::controller(EnquiryController::class)
+        ->prefix('/enquiries')
+        ->name('enquiries.')
+        ->whereNumber('enquiry')
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{enquiry}', 'show')->name('show');
+            Route::patch('/{enquiry}/read', 'markRead')->name('read');
+            Route::patch('/{enquiry}/unread', 'markUnread')->name('unread');
+            Route::delete('/{enquiry}', 'destroy')->name('destroy');
         });
 
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');

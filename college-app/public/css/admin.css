@@ -304,3 +304,21 @@ body.adm--auth { display: grid; min-height: 100vh; place-items: center; padding:
   .adm-form-grid { grid-template-columns: minmax(0, 1fr); }
   .adm-details > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }
+
+/* Inbox: Contact page enquiries (M4) ------------------------------------------ */
+.adm-side__count {
+  margin-left: auto; min-width: 22px; padding: 1px 7px;
+  border-radius: 999px; background: var(--orange); color: #fff;
+  font-size: 12px; font-weight: 700; line-height: 18px; text-align: center;
+}
+.adm-inbox tr.is-unread td { background: #fffaf6; }
+.adm-inbox tr.is-unread .adm-inbox__name,
+.adm-inbox tr.is-unread .adm-table__title { font-weight: 700; }
+.adm-inbox__name, .adm-inbox__email, .adm-inbox__preview { display: block; }
+.adm-inbox__email, .adm-inbox__preview { color: var(--text-muted); font-size: 13px; overflow-wrap: anywhere; }
+.adm-inbox__preview { margin-top: 2px; }
+.adm-inbox__message {
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-md);
+  background: var(--surface-soft); line-height: 1.6;
+}

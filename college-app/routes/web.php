@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Public\EnquiryController;
 use App\Http\Controllers\Public\LegacyRedirectController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +31,9 @@ Route::view('/student-life', 'pages.student-life')->name('student-life');
 Route::view('/careers', 'pages.careers')->name('careers');
 Route::view('/news', 'pages.news')->name('news');
 Route::view('/contact', 'pages.contact')->name('contact');
+
+// Contact page enquiry form (M4): CSRF-protected POST; spam, rate and duplicate checks in the controller
+Route::post('/contact', [EnquiryController::class, 'store'])->name('contact.enquiry');
 
 /*
 | Addresses from the previous college-wide website. They redirect permanently

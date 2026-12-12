@@ -2,6 +2,8 @@
 
 namespace App\Admin;
 
+use App\Models\Enquiry;
+
 /**
  * Every admin module, in sidebar order. Adding a module = one line here.
  */
@@ -49,12 +51,19 @@ final class AdminPanel
     /**
      * Sidebar: group heading => list of [label, icon, url, active-pattern].
      *
-     * @return array<string, list<array{label: string, icon: string, url: string, active: bool}>>
+     * @return array<string, list<array{label: string, icon: string, url: string, active: bool, badge?: int}>>
      */
     public static function navigation(): array
     {
         $nav = [];
         $current = request()->route('resource') ?? request()->route('page');
+
+        $nav['Inbox'][] = [
+            'label' => 'Enquiries', 'icon' => 'inbox',
+            'url' => route('admin.enquiries.index'),
+            'active' => request()->routeIs('admin.enquiries.*'),
+            'badge' => Enquiry::query()->unread()->count(),   // unread enquiries
+        ];
 
         foreach (self::settingsPages() as $slug => $page) {
             $nav[$page::group()][] = [
@@ -76,7 +85,7 @@ final class AdminPanel
             ];
         }
 
-        $order = ['Department', 'Website pages', 'News & events', 'SPYDER & HiLARICAS', 'Media & recognition', 'Settings'];
+        $order = ['Inbox', 'Department', 'Website pages', 'News & events', 'SPYDER & HiLARICAS', 'Media & recognition', 'Settings'];
         $position = fn (string $group) => ($i = array_search($group, $order, true)) === false ? 99 : $i;
         uksort($nav, fn ($a, $b) => $position($a) <=> $position($b));
 

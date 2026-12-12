@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use PHPUnit\Framework\Attributes\DataProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\SeedsSiteContent;
 use Tests\TestCase;
 
@@ -147,7 +147,7 @@ class PublicPagesTest extends TestCase
     {
         $expected = ['/' => 13, '/about' => 11, '/programme' => 13, '/faculty' => 5, '/facilities' => 5,
             '/events' => 8, '/gallery' => 3, '/achievements' => 3, '/student-life' => 9, '/careers' => 9,
-            '/news' => 5, '/contact' => 3];
+            '/news' => 5, '/contact' => 4];   // contact: + the enquiry form section (M4)
 
         foreach ($expected as $url => $count) {
             $html = $this->get($url)->getContent();
