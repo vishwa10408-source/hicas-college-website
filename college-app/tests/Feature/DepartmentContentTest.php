@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Support\SiteLink;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\Concerns\SeedsSiteContent;
 use Tests\TestCase;
 
@@ -358,7 +359,7 @@ class DepartmentContentTest extends TestCase
     public function test_spyder_and_events_pages_show_the_gold_who_can_take_part_cards(): void
     {
         $categories = config('spyder.categories');
-        $deadline = \Illuminate\Support\Carbon::parse(config('spyder.registration_deadline'));
+        $deadline = Carbon::parse(config('spyder.registration_deadline'));
         $this->assertFileExists(public_path('assets/images/ornaments/gold-corner.svg'));
 
         foreach (['/spyder', '/events'] as $url) {
@@ -396,7 +397,7 @@ class DepartmentContentTest extends TestCase
         foreach (['/', '/news'] as $url) {
             $page = $this->get($url)->getContent();
             $first = config('news.announcements')[0];
-            $date = \Illuminate\Support\Carbon::parse($first['date']);
+            $date = Carbon::parse($first['date']);
             $this->assertStringContainsString('<span class="notice__month">'.$date->format('M').'</span>', $page, $url);
             $this->assertStringContainsString('<span class="notice__year">'.$date->format('Y').'</span>', $page, $url);
         }

@@ -29,6 +29,9 @@ class EnquiryController extends Controller
 {
     public const MIN_SECONDS = 3;
 
+    /** A form older than this must be reloaded, so a bot cannot reuse one token forever. */
+    public const MAX_AGE_SECONDS = 6 * 3600;
+
     public const MAX_PER_HOUR = 5;
 
     public function store(StoreEnquiryRequest $request): RedirectResponse
@@ -45,6 +48,9 @@ class EnquiryController extends Controller
         try {
             $started = (int) Crypt::decryptString($data['started']);
         } catch (DecryptException) {
+            return $back()->withInput()->with('enquiry_error', $text->plain('enquiry.expired'));
+        }
+        if (now()->timestamp - $started > self::MAX_AGE_SECONDS) {   // typed text is kept; the reloaded form has a fresh token
             return $back()->withInput()->with('enquiry_error', $text->plain('enquiry.expired'));
         }
 

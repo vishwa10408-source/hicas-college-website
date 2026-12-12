@@ -26,6 +26,9 @@ class ImageUploader
 {
     public const PREFIX = 'storage/uploads/';
 
+    /** Most memory one upload may use while it is resized (big phone photos need ~250 MB). */
+    private const MEMORY_CAP = 512 * 1024 * 1024;
+
     /** Validation rules for an image upload field (jpg, png, webp, max 5 MB). */
     public static function rules(): array
     {
@@ -37,7 +40,7 @@ class ImageUploader
     {
         $image = $this->decode($file);
         $path = $this->save($this->resize($image, $maxWidth), $folder);
-        imagedestroy($image);
+        unset($image);   // frees the decoded image (imagedestroy() is a no-op since PHP 8 and deprecated in 8.5)
 
         return $path;
     }
@@ -58,7 +61,7 @@ class ImageUploader
             'w' => imagesx($small),
             'h' => imagesy($small),
         ];
-        imagedestroy($image);
+        unset($image);   // frees the decoded image (imagedestroy() is a no-op since PHP 8 and deprecated in 8.5)
 
         return $result;
     }
@@ -94,6 +97,7 @@ class ImageUploader
 
     private function decode(UploadedFile $file): \GdImage
     {
+        $this->ensureMemoryFor($file);
         $data = file_get_contents($file->getRealPath());
         $image = $data === false ? false : @imagecreatefromstring($data);
 
@@ -107,6 +111,51 @@ class ImageUploader
         imagesavealpha($image, true);
 
         return $image;
+    }
+
+    /**
+     * GD needs about 5 bytes of memory per pixel, so a 24-megapixel phone photo needs
+     * well over PHP's usual 128 MB limit and would stop with a fatal error (a blank
+     * error page). Raise the limit for this request when needed (up to MEMORY_CAP),
+     * otherwise explain the problem instead of crashing.
+     */
+    private function ensureMemoryFor(UploadedFile $file): void
+    {
+        $size = @getimagesize($file->getRealPath());
+        if (! is_array($size) || $size[0] < 1 || $size[1] < 1) {
+            return;   // decode() reports files that are not readable images
+        }
+
+        [$width, $height] = $size;
+        // the decoded original plus one full-size copy, on top of what is already in use
+        $needed = $width * $height * 5 * 2 + memory_get_usage(true) + 32 * 1024 * 1024;
+        $limit = self::bytes((string) ini_get('memory_limit'));
+
+        if ($limit < 0 || $needed <= $limit) {
+            return;
+        }
+        if ($needed <= self::MEMORY_CAP && ini_set('memory_limit', (string) $needed) !== false) {
+            return;
+        }
+
+        throw new RuntimeException("This photo is {$width} × {$height} pixels, which is too large to process (resize it to at most 4000 pixels wide).");
+    }
+
+    /** "128M" / "1G" / "-1" (no limit) as bytes. */
+    private static function bytes(string $value): int
+    {
+        $value = trim($value);
+        if ($value === '' || $value === '-1') {
+            return -1;
+        }
+        $number = (int) $value;
+
+        return match (strtolower(substr($value, -1))) {
+            'g' => $number * 1024 ** 3,
+            'm' => $number * 1024 ** 2,
+            'k' => $number * 1024,
+            default => $number,
+        };
     }
 
     private function resize(\GdImage $image, int $maxWidth): \GdImage
@@ -140,7 +189,7 @@ class ImageUploader
         ob_start();
         $ok = imagewebp($image, null, 85);
         $bytes = ob_get_clean();
-        imagedestroy($image);
+        unset($image);   // frees the decoded image (imagedestroy() is a no-op since PHP 8 and deprecated in 8.5)
 
         if (! $ok || $bytes === '' || $bytes === false) {
             throw new RuntimeException('The image could not be converted.');

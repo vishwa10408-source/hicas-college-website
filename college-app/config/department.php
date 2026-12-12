@@ -93,35 +93,35 @@ return [
     // (names, designations, photos and Vidwan profile links as published there).
     'faculty' => [
         ['name' => 'Dr. M. Hemalatha', 'designation' => 'Professor', 'qualification' => null, 'specialisation' => null,
-         // the official page's "Read More" points to Vidwan's private edit address (/admin/profile/edit/161812);
-         // this is the public page of the same Vidwan ID
-         'photo' => 'assets/images/faculty/m-hemalatha.webp', 'profile' => 'https://vidwan.inflibnet.ac.in/profile/161812'],
+            // the official page's "Read More" points to Vidwan's private edit address (/admin/profile/edit/161812);
+            // this is the public page of the same Vidwan ID
+            'photo' => 'assets/images/faculty/m-hemalatha.webp', 'profile' => 'https://vidwan.inflibnet.ac.in/profile/161812'],
         ['name' => 'Dr. M. Karthi', 'designation' => 'Associate Professor', 'qualification' => null, 'specialisation' => null,
-         'photo' => 'assets/images/faculty/m-karthi.webp', 'profile' => 'https://vidwan.inflibnet.ac.in/profile/185919'],
+            'photo' => 'assets/images/faculty/m-karthi.webp', 'profile' => 'https://vidwan.inflibnet.ac.in/profile/185919'],
         ['name' => 'Dr. S. Prabhu', 'designation' => 'Assistant Professor', 'qualification' => null, 'specialisation' => null,
-         'photo' => 'assets/images/faculty/s-prabhu.webp', 'profile' => 'https://vidwan.inflibnet.ac.in/profile/172796'],
+            'photo' => 'assets/images/faculty/s-prabhu.webp', 'profile' => 'https://vidwan.inflibnet.ac.in/profile/172796'],
         ['name' => 'Dr. A. Gowri', 'designation' => 'Assistant Professor', 'qualification' => null, 'specialisation' => null,
-         'photo' => 'assets/images/faculty/a-gowri.webp', 'profile' => 'https://vidwan.inflibnet.ac.in/profile/176159'],
+            'photo' => 'assets/images/faculty/a-gowri.webp', 'profile' => 'https://vidwan.inflibnet.ac.in/profile/176159'],
         ['name' => 'Dr. S. Arul Mozhi', 'designation' => 'Assistant Professor', 'qualification' => null, 'specialisation' => null,
-         'photo' => 'assets/images/faculty/s-arul-mozhi.webp', 'profile' => 'https://vidwan.inflibnet.ac.in/profile/174476'],
+            'photo' => 'assets/images/faculty/s-arul-mozhi.webp', 'profile' => 'https://vidwan.inflibnet.ac.in/profile/174476'],
         ['name' => 'Dr. G. Sivabrindha', 'designation' => 'Assistant Professor', 'qualification' => null, 'specialisation' => null,
-         'photo' => 'assets/images/faculty/g-sivabrindha.webp', 'profile' => 'https://vidwan.inflibnet.ac.in/profile/182264'],
+            'photo' => 'assets/images/faculty/g-sivabrindha.webp', 'profile' => 'https://vidwan.inflibnet.ac.in/profile/182264'],
         ['name' => 'Dr. P. Tamilselvan', 'designation' => 'Assistant Professor', 'qualification' => null, 'specialisation' => null,
-         'photo' => 'assets/images/faculty/p-tamilselvan.webp', 'profile' => 'https://vidwan.inflibnet.ac.in/profile/162041'],
+            'photo' => 'assets/images/faculty/p-tamilselvan.webp', 'profile' => 'https://vidwan.inflibnet.ac.in/profile/162041'],
         ['name' => 'Dr. V. Vasanthi', 'designation' => 'Assistant Professor', 'qualification' => null, 'specialisation' => null,
-         'photo' => 'assets/images/faculty/v-vasanthi.webp', 'profile' => null],
+            'photo' => 'assets/images/faculty/v-vasanthi.webp', 'profile' => null],
         ['name' => 'Dr. U. Sinthuja', 'designation' => 'Assistant Professor', 'qualification' => null, 'specialisation' => null,
-         'photo' => 'assets/images/faculty/u-sinthuja.webp', 'profile' => null],
+            'photo' => 'assets/images/faculty/u-sinthuja.webp', 'profile' => null],
         ['name' => 'Mrs. Saranya J', 'designation' => 'Assistant Professor', 'qualification' => null, 'specialisation' => null,
-         'photo' => 'assets/images/faculty/saranya-j.webp', 'profile' => 'https://vidwan.inflibnet.ac.in/profile/553410'],
+            'photo' => 'assets/images/faculty/saranya-j.webp', 'profile' => 'https://vidwan.inflibnet.ac.in/profile/553410'],
         ['name' => 'Mrs. Mohana Priya D', 'designation' => 'Assistant Professor', 'qualification' => null, 'specialisation' => null,
-         'photo' => 'assets/images/faculty/mohana-priya-d.webp', 'profile' => null],
+            'photo' => 'assets/images/faculty/mohana-priya-d.webp', 'profile' => null],
         ['name' => 'Ms. Srija R', 'designation' => 'Assistant Professor', 'qualification' => null, 'specialisation' => null,
-         'photo' => 'assets/images/faculty/srija-r.webp', 'profile' => null],
+            'photo' => 'assets/images/faculty/srija-r.webp', 'profile' => null],
         ['name' => 'Mrs. A. Rahamathunisha', 'designation' => 'Assistant Professor', 'qualification' => null, 'specialisation' => null,
-         'photo' => null, 'profile' => null],
+            'photo' => null, 'profile' => null],
         ['name' => 'Ms. S. Dharanipriya', 'designation' => 'Assistant Professor', 'qualification' => null, 'specialisation' => null,
-         'photo' => 'assets/images/faculty/s-dharanipriya.webp', 'profile' => null],
+            'photo' => 'assets/images/faculty/s-dharanipriya.webp', 'profile' => null],
     ],
 
     // ---- Faculty achievements ----------------------------------------------
@@ -155,8 +155,8 @@ return [
     //    'summary' => 'One-line description.'],
     'events' => [
         ['title' => 'Hilaricas 2026', 'date' => '2026-02-14', 'type' => 'Intercollegiate cultural fest',
-         'summary' => 'A grand intercollegiate cultural fest celebrating creativity, talent and the spirit of youth.',
-         'link' => '#hilaricas-2026'],
+            'summary' => 'A grand intercollegiate cultural fest celebrating creativity, talent and the spirit of youth.',
+            'link' => '#hilaricas-2026'],
     ],
 
     // ---- Featured (big) department events ----------------------------------

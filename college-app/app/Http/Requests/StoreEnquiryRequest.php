@@ -34,7 +34,7 @@ class StoreEnquiryRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'min:2', 'max:100', "regex:/^[\\pL\\pM .'-]+$/u"],
-            'email' => ['required', 'string', 'max:150', 'email:rfc'],
+            'email' => ['required', 'string', 'max:150', 'email:rfc,strict'],   // strict: no quoted parts like "x?cc=..."@example.com
             'phone' => ['nullable', 'string', 'max:20', 'regex:/^\+?[0-9][0-9 ()-]{5,18}[0-9]$/'],
             'subject' => ['required', 'string', 'min:3', 'max:150'],
             'message' => ['required', 'string', 'min:10', 'max:3000'],

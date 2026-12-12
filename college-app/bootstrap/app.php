@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\UseDatabaseContent;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -24,6 +25,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // website content comes from the database (App\Support\SiteContent)
         $middleware->append(UseDatabaseContent::class);
+
+        // browser security headers on every response (App\Http\Middleware\SecurityHeaders)
+        $middleware->append(SecurityHeaders::class);
 
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,

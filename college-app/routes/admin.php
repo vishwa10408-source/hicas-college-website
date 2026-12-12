@@ -32,7 +32,8 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
 });
 
-Route::middleware(['auth', 'admin'])->group(function () {
+// auth.session: after a password change, other sessions of the account are signed out
+Route::middleware(['auth', 'auth.session', 'admin'])->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

@@ -88,7 +88,7 @@ svg { flex: none; }
   transition: background-color 0.15s, color 0.15s;
 }
 .adm-side__link:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
-.adm-side__link.is-active { background: var(--orange); color: #fff; }
+.adm-side__link.is-active { background: var(--orange-600); color: #fff; }   /* white text needs the darker orange for 4.5:1 contrast */
 .adm-side__ext { margin-left: auto; opacity: 0.6; }
 
 /* ---- top bar + main ----------------------------------------------------- */
@@ -153,8 +153,8 @@ svg { flex: none; }
   cursor: pointer;
   transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
-.adm-btn--primary { background: var(--orange); color: #fff; }
-.adm-btn--primary:hover { background: var(--orange-600); }
+.adm-btn--primary { background: var(--orange-600); color: #fff; }   /* 4.64:1 with white text (WCAG AA) */
+.adm-btn--primary:hover { background: #a8400f; }
 .adm-btn--ghost { border-color: var(--line); background: #fff; color: var(--text); }
 .adm-btn--ghost:hover { border-color: var(--orange); color: var(--orange-600); }
 .adm-btn--danger { border-color: #f3c5c0; background: #fff; color: var(--error); }
@@ -308,7 +308,7 @@ body.adm--auth { display: grid; min-height: 100vh; place-items: center; padding:
 /* Inbox: Contact page enquiries (M4) ------------------------------------------ */
 .adm-side__count {
   margin-left: auto; min-width: 22px; padding: 1px 7px;
-  border-radius: 999px; background: var(--orange); color: #fff;
+  border-radius: 999px; background: var(--orange-600); color: #fff;
   font-size: 12px; font-weight: 700; line-height: 18px; text-align: center;
 }
 .adm-inbox tr.is-unread td { background: #fffaf6; }

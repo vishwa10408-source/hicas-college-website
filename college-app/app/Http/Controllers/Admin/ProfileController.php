@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -43,6 +44,9 @@ class ProfileController extends Controller
 
         // the "hashed" cast on the User model stores it with bcrypt
         $request->user()->update(['password' => $data['password']]);
+
+        // anyone else signed in to this account (e.g. a stolen session) is signed out
+        Auth::logoutOtherDevices($data['password']);
 
         // a new session id after a password change
         $request->session()->regenerate();

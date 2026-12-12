@@ -203,7 +203,7 @@ final class Field
             'lines', 'rows' => [$key => [$presence, 'string', 'max:20000']],
             'image', 'imagepair' => [
                 $key.'_upload' => [($this->required && ! $hasValue) ? 'required_without:'.$key.'_current' : 'nullable', ...ImageUploader::rules()],
-                $key.'_current' => ['nullable', 'string', 'max:255', 'regex:~^(assets|storage/uploads)/[A-Za-z0-9/_.-]+\.(webp|png|jpe?g|gif|svg)$~'],
+                $key.'_current' => ['nullable', 'string', 'max:255', 'regex:~^(assets|storage/uploads)/(?!.*\.\.)[A-Za-z0-9/_.-]+\.(webp|png|jpe?g|gif|svg)$~'],
                 $key.'_remove' => ['nullable', 'boolean'],
             ],
             'repeater' => [$key => ['nullable', 'array', 'max:100']],
