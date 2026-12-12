@@ -9,6 +9,9 @@ use App\Models\Enquiry;
  */
 final class AdminPanel
 {
+    /** Sidebar group order (the dashboard's content table uses the same order). */
+    public const GROUP_ORDER = ['Inbox', 'Department', 'Website pages', 'News & events', 'SPYDER & HiLARICAS', 'Media & recognition', 'Settings'];
+
     /** @return array<string, class-string<resource>> slug => resource */
     public static function resources(): array
     {
@@ -85,10 +88,15 @@ final class AdminPanel
             ];
         }
 
-        $order = ['Inbox', 'Department', 'Website pages', 'News & events', 'SPYDER & HiLARICAS', 'Media & recognition', 'Settings'];
-        $position = fn (string $group) => ($i = array_search($group, $order, true)) === false ? 99 : $i;
-        uksort($nav, fn ($a, $b) => $position($a) <=> $position($b));
+        uksort($nav, fn ($a, $b) => self::groupPosition($a) <=> self::groupPosition($b));
 
         return $nav;
+    }
+
+    public static function groupPosition(string $group): int
+    {
+        $i = array_search($group, self::GROUP_ORDER, true);
+
+        return $i === false ? 99 : $i;
     }
 }

@@ -83,7 +83,7 @@
                 <a class="adm-table__title" href="{{ route('admin.enquiries.show', $enquiry) }}">{{ Str::limit($enquiry->subject, 70) }}</a>
                 <span class="adm-inbox__preview">{{ Str::limit(preg_replace('/\s+/u', ' ', $enquiry->message), 90) }}</span>
               </td>
-              <td><span class="adm-nowrap" title="{{ $enquiry->created_at->format('j F Y, g:i A') }}">{{ $enquiry->created_at->format('j M Y') }}<br><span class="adm-muted">{{ $enquiry->created_at->format('g:i A') }}</span></span></td>
+              <td><span class="adm-nowrap" title="{{ $enquiry->created_at->timezone(config('app.display_timezone'))->format('j F Y, g:i A') }}">{{ $enquiry->created_at->timezone(config('app.display_timezone'))->format('j M Y') }}<br><span class="adm-muted">{{ $enquiry->created_at->timezone(config('app.display_timezone'))->format('g:i A') }}</span></span></td>
               <td>
                 <div class="adm-table__actions">
                   <a class="adm-btn adm-btn--ghost adm-btn--sm" href="{{ route('admin.enquiries.show', $enquiry) }}" aria-label="View the enquiry from {{ $enquiry->name }}"><x-icon name="eye" size="16" /> View</a>

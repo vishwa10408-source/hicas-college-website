@@ -59,7 +59,7 @@
       @endforeach
       <div>
         <dt>Last changed</dt>
-        <dd>{{ $item->updated_at?->timezone('Asia/Kolkata')->format('j M Y, g:i a') ?? '(unknown)' }}</dd>
+        <dd>{{ $item->updated_at?->timezone(config('app.display_timezone'))->format('j M Y, g:i a') ?? '(unknown)' }}</dd>
       </div>
     </dl>
   </section>

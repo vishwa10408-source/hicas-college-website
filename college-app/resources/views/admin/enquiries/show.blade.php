@@ -16,8 +16,8 @@
 @section('content')
   <section class="adm-card">
     <dl class="adm-details">
-      <div><dt>Status</dt><dd><span class="adm-badge">Read</span> <span class="adm-muted">opened {{ $enquiry->read_at->format('j F Y, g:i A') }}</span></dd></div>
-      <div><dt>Received</dt><dd>{{ $enquiry->created_at->format('l, j F Y, g:i A') }} <span class="adm-muted">({{ $enquiry->created_at->diffForHumans() }})</span></dd></div>
+      <div><dt>Status</dt><dd><span class="adm-badge">Read</span> <span class="adm-muted">opened {{ $enquiry->read_at->timezone(config('app.display_timezone'))->format('j F Y, g:i A') }}</span></dd></div>
+      <div><dt>Received</dt><dd>{{ $enquiry->created_at->timezone(config('app.display_timezone'))->format('l, j F Y, g:i A') }} <span class="adm-muted">({{ $enquiry->created_at->diffForHumans() }})</span></dd></div>
       <div><dt>Name</dt><dd>{{ $enquiry->name }}</dd></div>
       <div><dt>Email</dt><dd><a href="mailto:{{ $enquiry->email }}?subject={{ rawurlencode($replySubject) }}">{{ $enquiry->email }}</a></dd></div>
       <div><dt>Phone</dt><dd>@if ($tel)<a href="tel:{{ $tel }}">{{ $enquiry->phone }}</a>@else<span class="adm-muted">(not given)</span>@endif</dd></div>
