@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 96" fill="none">
+  <!-- black graduation cap with a gold tassel, drawn for the "Our Highlights" cards (top-right corner) -->
+  <defs>
+    <linearGradient id="board" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5a5a5a"/>
+      <stop offset="0.5" stop-color="#2b2b2b"/>
+      <stop offset="1" stop-color="#121212"/>
+    </linearGradient>
+    <linearGradient id="skull" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1b1b1b"/>
+      <stop offset="0.55" stop-color="#3a3a3a"/>
+      <stop offset="1" stop-color="#151515"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6d77a"/>
+      <stop offset="0.5" stop-color="#d9a52b"/>
+      <stop offset="1" stop-color="#a87412"/>
+    </linearGradient>
+  </defs>
+  <!-- skull cap under the board -->
+  <path d="M32 36v16c0 10 58 12 60 0V38L63 50z" fill="url(#skull)"/>
+  <path d="M32 52c0 10 58 12 60 0" stroke="#0a0a0a" stroke-width="1.5"/>
+  <!-- mortarboard -->
+  <path d="M6 24 62 4l58 26-56 22z" fill="url(#board)" stroke="#0b0b0b" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M14 24 61 8" stroke="#ffffff" stroke-opacity=".22" stroke-width="2" stroke-linecap="round"/>
+  <!-- button, cord and tassel -->
+  <circle cx="63" cy="28" r="3.6" fill="#1a1a1a" stroke="url(#gold)" stroke-width="1.6"/>
+  <path d="M65.5 29.5 98 40v28" stroke="url(#gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="94.6" y="66" width="6.8" height="6" rx="2" fill="url(#gold)"/>
+  <path d="M94 72h8l2.6 21H91.4z" fill="url(#gold)"/>
+  <path d="M96 74v18M98 74v18M100 74v18" stroke="#a87412" stroke-opacity=".55" stroke-width=".9"/>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 70" fill="none">
+  <!-- rolled certificate tied with a gold ribbon, drawn for the "Our Highlights" cards (bottom-left corner) -->
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf7e2"/>
+      <stop offset="0.45" stop-color="#efe7c0"/>
+      <stop offset="1" stop-color="#d6cb94"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6d77a"/>
+      <stop offset="0.5" stop-color="#d9a52b"/>
+      <stop offset="1" stop-color="#a87412"/>
+    </linearGradient>
+  </defs>
+  <!-- roll body -->
+  <path d="M14 26h94v36H14z" fill="url(#paper)"/>
+  <path d="M14 26h94M14 62h94" stroke="#c4b77a" stroke-width="1.2"/>
+  <!-- right end -->
+  <ellipse cx="108" cy="44" rx="7" ry="18" fill="#e9e0b3" stroke="#c4b77a" stroke-width="1.2"/>
+  <ellipse cx="108" cy="44" rx="3" ry="8" stroke="#c4b77a" stroke-width="1"/>
+  <!-- left end with the curled edge -->
+  <ellipse cx="14" cy="44" rx="7.5" ry="18" fill="#f6f0d2" stroke="#c4b77a" stroke-width="1.2"/>
+  <path d="M14 36c-3 0-3.6 7 0 7.6 2.6.4 3-3.4.6-3.6" stroke="#bfb170" stroke-width="1.2" stroke-linecap="round"/>
+  <!-- ribbon band and bow -->
+  <path d="M40 26h8v36h-8z" fill="url(#gold)"/>
+  <path d="M44 27C35 8 22 12 30 22c3 4 9 5 14 5z" fill="none" stroke="url(#gold)" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M44 27c5-19 20-17 14-6-2.6 4.6-8.6 6-14 6z" fill="none" stroke="url(#gold)" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M43 28 34 44M45 28l8 15" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="44" cy="27" r="3.4" fill="url(#gold)"/>
+</svg>

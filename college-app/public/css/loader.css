@@ -1,0 +1,196 @@
+/*
+  Brand loader - KEEP UNCHANGED.
+  The rules below "copied verbatim" are an exact copy of the loader styles that
+  lived in the old enhancements.css. The first block reproduces what the loader
+  used to inherit from the old global stylesheets (body font, p and img rules),
+  so it looks pixel-identical even though those stylesheets are gone.
+  Note: 'Lexend' was never actually downloaded by the old site (its @import was
+  in an invalid position), so the browser's default sans-serif font is shown.
+  Keep it that way - loading Lexend would change the loader's look.
+*/
+
+/* ---- inherited base (was: style.css body / p / img / * rules) ---- */
+.brand-loader,
+.brand-loader * {
+  box-sizing: border-box;
+}
+
+/* The old "* { box-sizing: border-box }" rule never matched ::before/::after,
+   so the loader's pseudo-elements (the thin ring, the "..." dots) used the
+   browser default. This overrides site.css, which does include them. */
+.brand-loader *::before,
+.brand-loader *::after {
+  box-sizing: content-box;
+}
+
+.brand-loader {
+  /* colours the loader used from the old :root (same values) */
+  --navy-dark: #081220;
+  --orange: #e85d1f;
+  --orange-light: #ff8a4d;
+  font-family: 'Lexend', sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-align: left;
+  letter-spacing: normal;
+}
+
+.brand-loader p {
+  line-height: 1.8;
+  max-width: 500px;
+}
+
+.brand-loader img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---- copied verbatim from enhancements.css ---- */
+.brand-loader {
+  align-items: center;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(30, 58, 95, 0.62), transparent 48%),
+    var(--navy-dark);
+  color: #fff;
+  display: grid;
+  inset: 0;
+  justify-items: center;
+  opacity: 1;
+  padding: 28px;
+  position: fixed;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+  visibility: visible;
+  z-index: 2000;
+}
+
+.brand-loader.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.brand-loader__content {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  max-width: 420px;
+  text-align: center;
+  width: 100%;
+}
+
+.brand-loader__mark {
+  align-items: center;
+  aspect-ratio: 1.65;
+  display: grid;
+  justify-items: center;
+  max-width: 340px;
+  position: relative;
+  width: min(74vw, 340px);
+}
+
+.brand-loader__mark::before {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  content: "";
+  height: 72%;
+  position: absolute;
+  width: 72%;
+}
+
+.brand-loader__orbit {
+  animation: brand-loader-spin 2.8s linear infinite;
+  border: 2px solid transparent;
+  border-right-color: var(--orange-light);
+  border-top-color: var(--orange);
+  border-radius: 50%;
+  height: 86%;
+  position: absolute;
+  width: 86%;
+}
+
+.brand-loader__mark img {
+  animation: brand-loader-arrive 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.2));
+  max-height: 58%;
+  object-fit: contain;
+  position: relative;
+  width: 76%;
+}
+
+.brand-loader__caption {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 10px !important;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  margin: 16px 0 25px;
+  text-transform: uppercase;
+}
+
+.brand-loader__progress {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  height: 3px;
+  overflow: hidden;
+  width: min(220px, 70vw);
+}
+
+.brand-loader__progress span {
+  animation: brand-loader-progress 1.35s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  background: linear-gradient(90deg, var(--orange), #ffd15c, var(--orange-light));
+  border-radius: inherit;
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  width: 100%;
+}
+
+.brand-loader__status {
+  color: rgba(255, 255, 255, 0.56);
+  font-size: 11px !important;
+  letter-spacing: 0.04em;
+  margin: 13px 0 0;
+}
+
+.brand-loader__status span::after {
+  animation: brand-loader-dots 1.2s steps(4, end) infinite;
+  content: "";
+  display: inline-block;
+  text-align: left;
+  width: 1.4em;
+}
+
+@keyframes brand-loader-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes brand-loader-arrive {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes brand-loader-progress {
+  0% { transform: translateX(-100%) scaleX(0.35); }
+  50% { transform: translateX(0) scaleX(0.7); }
+  100% { transform: translateX(100%) scaleX(0.35); }
+}
+
+@keyframes brand-loader-dots {
+  0% { content: ""; }
+  25% { content: "."; }
+  50% { content: ".."; }
+  75%, 100% { content: "..."; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-loader,
+  .brand-loader * {
+    transition-duration: 0.01ms;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

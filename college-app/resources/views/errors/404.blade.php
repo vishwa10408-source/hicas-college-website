@@ -1,31 +1,23 @@
-{{-- Converted from html-site/404.html --}}
+{{-- "Page not found" page. Laravel shows this automatically for any unknown address. --}}
 @extends('layouts.public')
 
-@section('title', 'Page not found | Hindusthan College')
-
-@push('preloads')
-  <link rel="preload" as="image" href="{{ asset('assets/images/trust-logo-favicon.png') }}" />
-  <link rel="preload" as="image" href="{{ asset('assets/images/hindusthan_logo.png') }}" />
-@endpush
+@section('title', 'Page not found')
 
 @section('content')
-  <main>
-    <div class="page-wrap">
-      <section class="page-intro">
-        <p class="eyebrow">Error 404</p>
-        <h1>Page not found</h1>
-        <p>The page you are looking for does not exist or may have moved.</p>
-      </section>
-      <a class="link" href="{{ route('home') }}">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-          class="lucide lucide-arrow-left" aria-hidden="true">
-          <path d="m12 19-7-7 7-7">
-          </path>
-          <path d="M19 12H5">
-          </path>
-        </svg> Back to home</a>
+  <section class="not-found">
+    <div class="container">
+      <div class="code-window" aria-hidden="true">
+        <div class="code-window__bar"><i></i><i></i><i></i><span>request.log</span></div>
+<pre><code><span class="tok-k">GET</span> {{ Str::limit('/'.ltrim(request()->path(), '/'), 40) }}
+<span class="tok-c"># status</span>
+<span class="tok-f">404</span> <span class="tok-s">"Not Found"</span></code></pre>
+      </div>
+      <h1>This page could not be found</h1>
+      <p>The address may be mistyped, or the page may have moved during the website redesign.</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="{{ route('home') }}"><x-icon name="arrow-left" size="18" /> Back to home</a>
+        <a class="btn btn--ghost" href="{{ route('contact') }}">Contact us</a>
+      </div>
     </div>
-  </main>
-  
+  </section>
 @endsection

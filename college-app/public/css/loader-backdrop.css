@@ -1,0 +1,148 @@
+/*
+  Cinematic backdrop for the brand loader: a huge metallic "HINDUSTHAN" with light streaks
+  and drifting particles BEHIND the original loader.
+
+  The loader itself (loader.css + loader.js) is NOT changed. loader-backdrop.js adds one
+  decorative layer, .brand-loader__backdrop, as a child of .brand-loader:
+    - position: absolute  -> it is outside the loader's centred grid, so nothing moves
+    - z-index: -1         -> .brand-loader (fixed, z-index 2000) is its own stacking context,
+                             so the layer paints above the loader's navy background but
+                             below the logo, ring, caption, progress bar and status text
+    - it lives inside the loader, so it fades out and is removed together with it
+  The whole timeline fits inside the loader's 3 seconds.
+
+  Position: the word sits in the free space ABOVE the loader, never behind the logo or ring.
+  loader-backdrop.js measures where the loader's content starts and sets
+    --word-y     the word's vertical centre
+    --word-size  its font size (smaller on short screens; hidden when there is no room)
+  The values after the commas below are only used if that measurement is unavailable.
+*/
+
+.brand-loader__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* dark cinematic vignette (keeps the loader's centre glow visible) */
+.brand-loader__backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 75% 65% at 50% 46%, transparent 35%, rgba(2, 5, 12, 0.72) 100%);
+}
+
+/* ---- the word ---- */
+.brand-loader__word {
+  position: absolute;
+  top: var(--word-y, 20%);
+  left: 50%;
+  translate: -50% -50%;
+  transform-origin: 50% 100%; /* the reveal's scale-up grows upward, away from the loader */
+  display: block;
+  margin: 0;
+  /* "HINDUSTHAN" in Lexend 800 is about 7.6em wide (with the letter spacing below),
+     so 11.8vw keeps it at roughly 90% of the screen on any width */
+  font: 800 var(--word-size, clamp(2.4rem, 11.8vw, 15rem))/1 "Lexend Text", system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  text-indent: 0.04em; /* balances the spacing after the last letter, so the word is centred */
+  text-transform: uppercase;
+  white-space: nowrap;
+  /* brushed-steel fill with a moving highlight band (the sheen) */
+  background:
+    linear-gradient(100deg, transparent 38%, rgba(255, 246, 230, 0.9) 50%, transparent 62%) 160% 0 / 260% 100% no-repeat,
+    linear-gradient(180deg, #f4f7fc 0%, #b4c0d6 36%, #4d5d84 51%, #a3b0c8 68%, #34415f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  opacity: 0.46;
+  filter: drop-shadow(0 0 28px rgba(232, 93, 31, 0.28)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.25));
+  animation:
+    brand-backdrop-reveal 1.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both,
+    brand-backdrop-sheen 1.5s ease-in-out 1.1s both,
+    brand-backdrop-breathe 3s ease-in-out 1.8s infinite alternate;
+}
+
+/* thin reflection line under the word */
+.brand-loader__word::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -0.12em;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 138, 77, 0.9), transparent);
+  animation: brand-backdrop-line 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.7s both;
+}
+
+/* ---- anamorphic light streaks ---- */
+.brand-loader__streak {
+  position: absolute;
+  left: -40%;
+  width: 60%;
+  height: 2px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, rgba(255, 210, 170, 0.85), transparent);
+  filter: blur(1.5px);
+  opacity: 0;
+  animation: brand-backdrop-streak 2.4s cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+.brand-loader__streak:nth-child(2) { top: var(--word-y, 20%); animation-delay: 0.35s; } /* crosses the word, above the loader */
+.brand-loader__streak:nth-child(3) { top: calc(var(--word-y, 20%) * 0.45); width: 38%; height: 1px; animation-delay: 0.9s; animation-duration: 2.8s; }
+.brand-loader__streak:nth-child(4) { top: 86%; width: 44%; height: 1px; animation-delay: 1.3s; animation-duration: 2.6s; }
+
+/* ---- drifting particles ---- */
+.brand-loader__dust {
+  position: absolute;
+  inset: 0 0 -60%;
+  background-image:
+    radial-gradient(1.5px 1.5px at 8% 22%, rgba(255, 214, 170, 0.8), transparent),
+    radial-gradient(1px 1px at 19% 64%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(2px 2px at 33% 38%, rgba(255, 170, 110, 0.55), transparent),
+    radial-gradient(1px 1px at 47% 81%, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1.5px 1.5px at 61% 16%, rgba(255, 214, 170, 0.7), transparent),
+    radial-gradient(1px 1px at 74% 55%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(2px 2px at 88% 30%, rgba(255, 170, 110, 0.5), transparent),
+    radial-gradient(1px 1px at 95% 72%, rgba(255, 255, 255, 0.5), transparent);
+  background-size: 100% 62.5%;
+  animation: brand-backdrop-dust 9s linear both, brand-backdrop-fade 1.2s ease-out both;
+}
+
+@keyframes brand-backdrop-reveal {
+  from { opacity: 0; transform: scale(1.14); filter: blur(14px); letter-spacing: 0.3em; }
+}
+@keyframes brand-backdrop-sheen {
+  from { background-position: 160% 0, 0 0; }
+  to { background-position: -60% 0, 0 0; }
+}
+@keyframes brand-backdrop-breathe {
+  to { filter: drop-shadow(0 0 40px rgba(232, 93, 31, 0.42)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.35)); }
+}
+@keyframes brand-backdrop-line {
+  from { opacity: 0; transform: scaleX(0); }
+}
+@keyframes brand-backdrop-streak {
+  0% { opacity: 0; transform: translateX(0); }
+  25%, 60% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(240%); }
+}
+@keyframes brand-backdrop-dust {
+  to { transform: translateY(-25%); }
+}
+@keyframes brand-backdrop-fade {
+  from { opacity: 0; }
+}
+
+/* reduced motion: the loader closes at once for these visitors; show the word still */
+@media (prefers-reduced-motion: reduce) {
+  .brand-loader__word, .brand-loader__word::after, .brand-loader__streak, .brand-loader__dust { animation: none; }
+  .brand-loader__streak { display: none; }
+}
+
+/* no room above the loader (very short landscape screens): leave the word out */
+.brand-loader__backdrop.is-wordless .brand-loader__word { display: none; }

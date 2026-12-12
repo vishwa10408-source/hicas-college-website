@@ -6,7 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 /**
- * Keeps old links working: /about.html -> /about, /events/1.html -> /events/1, /index.html -> /
+ * Keeps old links working: /about.html -> /about, /index.html -> /
+ * (old pages that no longer exist are then redirected again by routes/web.php).
  *
  * Uses a 301 ("moved permanently") redirect so browsers and search engines
  * update to the new address. Any query string (?category=Sports) is kept.

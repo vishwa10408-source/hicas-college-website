@@ -1,57 +1,59 @@
 <?php
 
-use App\Http\Controllers\Public\DepartmentController;
-use App\Http\Controllers\Public\EventController;
-use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\LegacyRedirectController;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Public website
+| Public website - B.Sc. IT Department
 |--------------------------------------------------------------------------
 | Every route has a name (->name('about')). Views link with route('about'),
 | so a URL can be changed here once without editing any page.
 |
-| Route::view() shows a Blade view directly - used for pages that are
-| plain content. Pages that need logic go through a controller.
+| The pages are plain content, so Route::view() shows the Blade view directly.
+| Facts come from config/: department.php (department), spyder.php (SPYDER
+| symposium), hilaricas.php (cultural fest), achievements.php and gallery.php.
 */
 
-Route::get('/', HomeController::class)->name('home');
-
+Route::view('/', 'pages.home')->name('home');
 Route::view('/about', 'pages.about')->name('about');
-Route::view('/academics', 'pages.academics')->name('academics');
-Route::view('/admissions', 'pages.admissions')->name('admissions');
-Route::view('/placements', 'pages.placements')->name('placements');
+Route::view('/programme', 'pages.programme')->name('programme');
+Route::view('/faculty', 'pages.faculty')->name('faculty');
 Route::view('/facilities', 'pages.facilities')->name('facilities');
-
-Route::view('/departments', 'pages.departments')->name('departments');
-Route::get('/departments/{slug}', [DepartmentController::class, 'show'])
-    ->whereIn('slug', DepartmentController::SLUGS)
-    ->name('departments.show');
-
 Route::view('/events', 'pages.events')->name('events');
-Route::get('/events/{id}', [EventController::class, 'show'])
-    ->whereIn('id', EventController::IDS)
-    ->name('events.show');
-
-Route::view('/announcements', 'pages.announcements')->name('announcements');
-Route::view('/calendar', 'pages.calendar')->name('calendar');
+Route::view('/hilaricas', 'pages.hilaricas')->name('hilaricas');   // cultural fest (config/hilaricas.php)
+Route::view('/spyder', 'pages.spyder')->name('spyder');            // technical symposium (config/spyder.php)
 Route::view('/gallery', 'pages.gallery')->name('gallery');
-Route::view('/highlights', 'pages.highlights')->name('highlights');
 Route::view('/achievements', 'pages.achievements')->name('achievements');
-
-Route::view('/college-life', 'pages.college-life')->name('college-life');
-Route::view('/campus-life', 'pages.campus-life')->name('campus-life');
 Route::view('/student-life', 'pages.student-life')->name('student-life');
-Route::view('/alumni', 'pages.alumni')->name('alumni');
-
-Route::view('/search', 'pages.search')->name('search');
+Route::view('/careers', 'pages.careers')->name('careers');
+Route::view('/news', 'pages.news')->name('news');
 Route::view('/contact', 'pages.contact')->name('contact');
 
 /*
-| Old addresses from the static site (/about.html, /events/1.html, /index.html)
-| redirect permanently to the new clean URLs.
+| Addresses from the previous college-wide website. They redirect permanently
+| (301) to the closest page of the new department site, so old bookmarks and
+| search results keep working.
+*/
+Route::permanentRedirect('/academics', '/programme');
+Route::permanentRedirect('/admissions', '/programme#admissions');
+Route::permanentRedirect('/placements', '/careers');
+Route::permanentRedirect('/alumni', '/careers');
+Route::permanentRedirect('/departments', '/about');
+Route::permanentRedirect('/departments/{slug}', '/about')->where('slug', '[A-Za-z0-9-]+');
+Route::permanentRedirect('/announcements', '/news');
+Route::permanentRedirect('/calendar', '/events');
+Route::permanentRedirect('/highlights', '/achievements');
+
+foreach (['college-life', 'campus-life'] as $oldPage) {
+    Route::permanentRedirect('/'.$oldPage, '/student-life');
+}
+Route::permanentRedirect('/events/{id}', '/events')->where('id', '[0-9]+');
+Route::permanentRedirect('/search', '/');
+
+/*
+| Old addresses from the static site (/about.html, /index.html) redirect
+| permanently to the clean URLs above.
 |
 | Security: the pattern allows only letters, digits, "-" and "_", with single "/"
 | between segments. No dots and no leading "//", so it can never be abused to

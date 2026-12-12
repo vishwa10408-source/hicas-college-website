@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+<!-- original seamless geometric tile for the home cover background (generated):
+     overlapping circles form petals, with small 8-point stars at their centres -->
+<g fill="none" stroke="#7d8799" stroke-width="1" stroke-linejoin="round">
+<circle cx="0" cy="0" r="60.0"/>
+<polygon points="19.20,0.00 0.00,19.20 -19.20,0.00 -0.00,-19.20"/>
+<polygon points="13.58,13.58 -13.58,13.58 -13.58,-13.58 13.58,-13.58"/>
+<circle cx="120" cy="0" r="60.0"/>
+<polygon points="139.20,0.00 120.00,19.20 100.80,0.00 120.00,-19.20"/>
+<polygon points="133.58,13.58 106.42,13.58 106.42,-13.58 133.58,-13.58"/>
+<circle cx="0" cy="120" r="60.0"/>
+<polygon points="19.20,120.00 0.00,139.20 -19.20,120.00 -0.00,100.80"/>
+<polygon points="13.58,133.58 -13.58,133.58 -13.58,106.42 13.58,106.42"/>
+<circle cx="120" cy="120" r="60.0"/>
+<polygon points="139.20,120.00 120.00,139.20 100.80,120.00 120.00,100.80"/>
+<polygon points="133.58,133.58 106.42,133.58 106.42,106.42 133.58,106.42"/>
+<circle cx="60.0" cy="60.0" r="60.0"/>
+<polygon points="79.20,60.00 60.00,79.20 40.80,60.00 60.00,40.80"/>
+<polygon points="73.58,73.58 46.42,73.58 46.42,46.42 73.58,46.42"/>
+<polygon points="54.60,0 60.0,-5.40 65.40,0 60.0,5.40"/>
+<polygon points="54.60,120 60.0,114.60 65.40,120 60.0,125.40"/>
+<polygon points="-5.40,60.0 0,54.60 5.40,60.0 0,65.40"/>
+<polygon points="114.60,60.0 120,54.60 125.40,60.0 120,65.40"/>
+</g></svg>
