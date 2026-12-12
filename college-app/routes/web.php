@@ -11,8 +11,9 @@ use Illuminate\Support\Facades\Route;
 | so a URL can be changed here once without editing any page.
 |
 | The pages are plain content, so Route::view() shows the Blade view directly.
-| Facts come from config/: department.php (department), spyder.php (SPYDER
-| symposium), hilaricas.php (cultural fest), achievements.php and gallery.php.
+| Their content comes from the database (App\Support\SiteContent, module M2),
+| read in the views as config('department...'), config('spyder...') etc.;
+| the original config/*.php files are the seed source and the fallback.
 */
 
 Route::view('/', 'pages.home')->name('home');

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
@@ -12,6 +13,11 @@ use Tests\TestCase;
  */
 class PublicPagesTest extends TestCase
 {
+    // pages are built from the database, filled with the real content (DatabaseSeeder -> ContentSeeder)
+    use RefreshDatabase;
+
+    protected $seed = true;
+
     /** URL => [route name, expected <title>] */
     public static function pages(): array
     {

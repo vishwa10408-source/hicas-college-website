@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\UseDatabaseContent;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,6 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // website content comes from the database (App\Support\SiteContent)
+        $middleware->append(UseDatabaseContent::class);
+
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
         ]);

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Support\SiteLink;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
@@ -11,6 +12,11 @@ use Tests\TestCase;
  */
 class DepartmentContentTest extends TestCase
 {
+    // pages are built from the database, filled with the real content (DatabaseSeeder -> ContentSeeder)
+    use RefreshDatabase;
+
+    protected $seed = true;
+
     // ---- Every configured photo exists --------------------------------------------
 
     public function test_every_photo_in_the_config_files_exists(): void

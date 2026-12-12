@@ -13,8 +13,13 @@
 |
 | Read in a view with:   config('department.contact.phone')
 |
-| Later (Module 3/4) these values can move into the database and be edited
-| from the admin panel.
+| Since module M2 the website reads this content from the DATABASE (copied
+| from this file by: php artisan db:seed --class=ContentSeeder) and it is
+| edited in the admin panel. This file is kept as the original source and as a
+| fallback: the site shows it only while the database is empty or unreachable.
+| See App\Support\SiteContent. The same applies to the other content files:
+| faculty_research, achievements, gallery, news, management, rankings,
+| spyder and hilaricas.
 */
 
 return [
