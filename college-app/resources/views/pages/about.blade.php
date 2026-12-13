@@ -49,7 +49,10 @@
             </figure>
             <div class="person__body">
               <h3 class="person__name">{{ $member['name'] }}</h3>
-              <p class="person__meta">{{ $member['text'] }}</p>
+              <p class="person__meta" id="mgmt-text-{{ $loop->iteration }}">{{ $member['text'] }}</p>
+              {{-- "Read more": site.js shows it only when the text is longer than the preview --}}
+              <button type="button" class="mgmt__more" aria-controls="mgmt-text-{{ $loop->iteration }}" aria-expanded="false"
+                      data-clamp-toggle data-more="{{ $page->plain('management.read_more') }}" data-less="{{ $page->plain('management.read_less') }}" hidden>{{ $page->plain('management.read_more') }}</button>
             </div>
           </li>
         @endforeach

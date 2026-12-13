@@ -8,6 +8,7 @@
   7. "More" menu in the header       8. Category filters (gallery, achievements)
   9. Event countdown                10. Motion: banner entrance, scroll reveals,
                                          active section in a page's menu bar
+ 11. Number counters                12. "Read more" for long texts (about: management)
   Every page works without JavaScript too - this only adds comfort.
 */
 (() => {
@@ -461,4 +462,29 @@
       counters.forEach((el) => watch.observe(el));
     });
   }
+
+  // 12. "Read more" for long texts (about: management biographies) ---------------------
+  // Each [data-clamp-toggle] button controls the text named in aria-controls. The text is
+  // cut to a short preview (.is-clamped in site.css) only when it is longer than that, and
+  // only then is the button shown. Without JavaScript the full text simply shows.
+  document.querySelectorAll("[data-clamp-toggle]").forEach((button) => {
+    const text = document.getElementById(button.getAttribute("aria-controls"));
+    if (!text) return;
+    const fit = () => {
+      if (button.getAttribute("aria-expanded") === "true") return; // opened by the visitor: leave it
+      text.classList.add("is-clamped");
+      const cut = text.scrollHeight > text.clientHeight + 2;
+      text.classList.toggle("is-clamped", cut);
+      button.hidden = !cut;
+    };
+    button.addEventListener("click", () => {
+      const open = button.getAttribute("aria-expanded") !== "true";
+      button.setAttribute("aria-expanded", String(open));
+      text.classList.toggle("is-clamped", !open);
+      button.textContent = open ? button.dataset.less : button.dataset.more;
+    });
+    fit();
+    window.addEventListener("resize", fit);
+    document.fonts?.ready.then(fit); // line breaks change once the web font has loaded
+  });
 })();

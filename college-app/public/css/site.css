@@ -3411,7 +3411,7 @@ blockquote.hod__quote { margin: 22px 0 0; padding: 0; }
 .faculty-card__role { color: var(--orange-600); font-size: 0.875rem; font-weight: 600; }
 .faculty-card__meta { color: var(--text-muted); font-size: 0.8125rem; }
 
-.faculty-card__link {
+.faculty-card__link, .mgmt__more {
   display: inline-flex;
   align-items: center;
   align-self: center;
@@ -3424,7 +3424,10 @@ blockquote.hod__quote { margin: 22px 0 0; padding: 0; }
   text-decoration: none;
 }
 
-.faculty-card__link:hover, .faculty-card__link:focus-visible { color: var(--orange-600); text-decoration: underline; text-underline-offset: 3px; }
+.faculty-card__link:hover, .faculty-card__link:focus-visible,
+.mgmt__more:hover, .mgmt__more:focus-visible { color: var(--orange-600); text-decoration: underline; text-underline-offset: 3px; }
+.mgmt__more { border: 0; background: none; font-family: inherit; cursor: pointer; }
+.mgmt__more[hidden] { display: none; } /* only shown by site.js when a text is longer than its preview */
 
 @media (max-width: 1100px) { .faculty-grid > li { flex-basis: calc((100% - 2 * 22px) / 3); } }
 @media (max-width: 760px)  { .faculty-grid { gap: 14px; } .faculty-grid > li { flex-basis: calc((100% - 14px) / 2); } }
@@ -5706,6 +5709,11 @@ button.hl-card { padding: var(--pc-inset) var(--pc-inset) 22px; text-align: cent
   font-weight: 400;
   line-height: 1.75;
 }
+/* management: the biographies are long, so a slightly smaller reading size and left-aligned
+   lines (long centred paragraphs are hard to read); the same for all four cards */
+.mgmt__card .person__meta { align-self: stretch; font-size: 0.9375rem; line-height: 1.7; text-align: left; }
+/* long biographies start as a 5-line preview; "Read more" (site.js part 12) shows the rest */
+.mgmt__card .person__meta.is-clamped { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; }
 /* smaller details keep their content, centred and quieter */
 .ach-card__date, .media-card__meta, .hx-card__cat, .hx-card__english, .faculty-card__meta, .ach-card__people {
   margin-top: 8px;
@@ -5719,7 +5727,7 @@ button.hl-card { padding: var(--pc-inset) var(--pc-inset) 22px; text-align: cent
 .hx-card__cat { justify-content: center; }
 .hx-card__meta { justify-items: center; justify-content: center; }
 .hx-card__body > :last-child { align-self: center; }
-.faculty-card__link { align-self: center; }
+.faculty-card__link, .mgmt__more { align-self: center; }
 
 /* hover: the photo zooms a little, as before */
 .hl-card:hover img, .ach-card:hover .ach-card__media img, .media-card:hover .media-card__img img,

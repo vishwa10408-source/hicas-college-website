@@ -252,6 +252,8 @@ return [
             'label' => 'Our Management',
             'text' => 'The college is run by the {trust}, established in {trust_founded}.',
             'source' => 'Source: [hicas.ac.in, About the Trust]({management_source})',
+            'read_more' => 'Read more',
+            'read_less' => 'Show less',
         ],
         'overview' => [
             'label' => 'Department Overview',
@@ -1783,7 +1785,7 @@ return [
             'contact_heading' => 'Contact',
             'address' => "{college} (Autonomous),\n{address} - {postcode}",
             'contact_link_text' => 'All contact details',
-            'copyright' => '© {current_year} {college}. {department}.',
+            'copyright' => '© 2026 Vishwa. All Rights Reserved.',
             'college_link_text' => 'hicas.ac.in',
         ],
         'breadcrumb_home' => 'Home',
