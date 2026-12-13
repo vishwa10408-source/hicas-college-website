@@ -11,7 +11,7 @@
         @push('head')      extra tags for <head> (e.g. an image preload)
 
     Files: public/css/site.css (design), public/js/site.js (menu, gallery viewer)
-           public/css/loader.css + public/js/loader.js (brand loader - keep unchanged)
+           partials/brand-loader + public/css/loader.css + public/js/loader.js (brand loader - keep its look unchanged)
            public/css/loader-backdrop.css + public/js/loader-backdrop.js (cinematic word behind it)
 --}}
 @php
@@ -38,6 +38,13 @@
   <link rel="preload" as="image" href="{{ asset('assets/images/hindusthan_logo.png') }}">
   <link rel="stylesheet" href="{{ asset('css/loader.css') }}">
   <link rel="stylesheet" href="{{ asset('css/loader-backdrop.css') }}">{{-- cinematic HINDUSTHAN behind the loader (loader itself unchanged) --}}
+  {{-- Loader safety: without JavaScript it is hidden at once; if loader.js ever fails to
+       download, it fades away after 10 seconds anyway (normally loader.js removes it long before). --}}
+  <noscript><style>.brand-loader { display: none !important; }</style></noscript>
+  <style>
+    .brand-loader { animation: brand-loader-failsafe 0.45s ease 10s forwards; }
+    @keyframes brand-loader-failsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+  </style>
 
   {{-- Font: Lexend for all text (same family as hindusthan.net), self-hosted - see the top of site.css.
        Preloaded so the first paint already uses it. --}}
@@ -46,11 +53,15 @@
   <link rel="stylesheet" href="{{ asset('css/site.css') }}">
   @stack('head')
 
-  <script defer src="{{ asset('js/loader.js') }}"></script>
-  <script defer src="{{ asset('js/loader-backdrop.js') }}"></script>{{-- must run right after loader.js --}}
   <script defer src="{{ asset('js/site.js') }}"></script>
 </head>
 <body>
+  {{-- Brand loader: in the page itself, so it is on screen from the first paint and no
+       content can flash before it. Its two scripts run right here (not deferred), before
+       the rest of the page is read; loader.js closes it after 3 s and the full page load. --}}
+  @include('partials.brand-loader')
+  <script src="{{ asset('js/loader.js') }}"></script>
+  <script src="{{ asset('js/loader-backdrop.js') }}"></script>
   <a class="skip-link" href="#main">Skip to main content</a>
 
   @include('partials.header')

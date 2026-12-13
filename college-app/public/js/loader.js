@@ -1,16 +1,23 @@
 /*
-  Brand loader - KEEP UNCHANGED.
-  setupBrandLoader() is an exact copy of the function from the old script.js.
-  It shows the college logo full-screen for 3 seconds (LOADER_DURATION,
-  changed from 0.65-2.2 s at the owner's request on 2026-12-09), then fades
-  out and removes itself. Visitors who ask for reduced motion skip the wait.
+  Brand loader - look and animations unchanged (styles: css/loader.css).
+  The loader markup is now sent with the page (resources/views/partials/brand-loader.blade.php,
+  first thing in <body>), so it is visible from the very first paint. Before 2026-12-13 this
+  script created it, and because the script ran only after the whole page had been read,
+  the page content could flash on screen first and the loader then covered it again.
+
+  This script now:
+  - uses the loader already in the page (and only creates it, as before, if it is missing);
+  - keeps it on screen for at least 3 seconds (LOADER_DURATION, the owner's choice of 2026-12-09)
+    AND until the page has fully loaded (window "load"), whichever comes later;
+  - never longer than LOADER_MAX, so a slow or broken image can never trap a visitor
+    (the page scripts that wait for the loader also give up after 6 seconds);
+  - then fades it out and removes it. It is never shown again on that page.
+  Visitors who ask for reduced motion skip the 3-second minimum.
 */
 (() => {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  function setupBrandLoader() {
-    document.querySelector("#preloader")?.remove();
-
+  function createLoader() {
     const loader = document.createElement("div");
     loader.className = "brand-loader";
     loader.setAttribute("role", "status");
@@ -27,10 +34,17 @@
         <p class="brand-loader__status">Preparing your experience<span></span></p>
       </div>`;
     document.body.prepend(loader);
-    const logo = loader.querySelector("img");
+    return loader;
+  }
+
+  function setupBrandLoader() {
+    document.querySelector("#preloader")?.remove();
+
+    const loader = document.querySelector(".brand-loader") || createLoader();
 
     let finished = false;
-    const LOADER_DURATION = 3000; // ms the loader stays on screen
+    const LOADER_DURATION = 3000; // ms the loader stays on screen (at least)
+    const LOADER_MAX = 6000;      // ms: safety limit, even if the page is still loading
     const minimumDisplay = reducedMotion ? 0 : LOADER_DURATION;
     const startTime = performance.now();
     const close = () => {
@@ -42,13 +56,12 @@
       }, Math.max(0, minimumDisplay - (performance.now() - startTime)));
     };
 
-    if (logo.complete) {
+    if (document.readyState === "complete") {
       close();
     } else {
-      logo.addEventListener("load", close, { once: true });
-      logo.addEventListener("error", close, { once: true });
+      window.addEventListener("load", close, { once: true });
     }
-    window.setTimeout(close, LOADER_DURATION);
+    window.setTimeout(close, LOADER_MAX);
   }
 
   setupBrandLoader();

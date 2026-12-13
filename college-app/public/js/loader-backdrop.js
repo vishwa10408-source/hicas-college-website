@@ -1,23 +1,28 @@
 /*
   Cinematic "HINDUSTHAN" backdrop for the brand loader (styles: css/loader-backdrop.css).
-  loader.js is NOT changed. This script runs right after it (both are deferred, in order)
-  and puts one decorative layer inside the loader it created. Because the layer is a child
+  The layer's markup is sent with the page inside the loader (partials/brand-loader.blade.php);
+  this script runs right after loader.js (both load at the start of <body>), measures the
+  free space and places the word (and creates the layer only if it is missing). Because the layer is a child
   of .brand-loader, it fades out and is removed together with the loader - the loader's
   timing and logic stay exactly as they are.
 */
 (() => {
   const addBackdrop = (loader) => {
-    if (loader.querySelector(".brand-loader__backdrop")) return;
-    const layer = document.createElement("div");
-    layer.className = "brand-loader__backdrop";
-    layer.setAttribute("aria-hidden", "true"); // decoration only: not read by screen readers
-    layer.innerHTML = `
-      <span class="brand-loader__dust"></span>
-      <span class="brand-loader__streak"></span>
-      <span class="brand-loader__streak"></span>
-      <span class="brand-loader__streak"></span>
-      <span class="brand-loader__word">Hindusthan</span>`; // a span, not a p: loader.css styles every p inside the loader
-    loader.prepend(layer);
+    // The layer normally comes with the page (partials/brand-loader.blade.php); create it
+    // only if it is missing. Either way, measure and place the word below.
+    let layer = loader.querySelector(".brand-loader__backdrop");
+    if (!layer) {
+      layer = document.createElement("div");
+      layer.className = "brand-loader__backdrop";
+      layer.setAttribute("aria-hidden", "true"); // decoration only: not read by screen readers
+      layer.innerHTML = `
+        <span class="brand-loader__dust"></span>
+        <span class="brand-loader__streak"></span>
+        <span class="brand-loader__streak"></span>
+        <span class="brand-loader__streak"></span>
+        <span class="brand-loader__word">Hindusthan</span>`; // a span, not a p: loader.css styles every p inside the loader
+      loader.prepend(layer);
+    }
 
     // Keep the word in the free space ABOVE the loader so it never sits behind the logo,
     // ring or text. Measured, not guessed, so it works on every screen size.
